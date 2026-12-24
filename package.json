@@ -1,0 +1,35 @@
+{
+  "name": "chinese-llm-coding-kit",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI, config templates & TTFT benchmark for using 16 top Chinese LLMs (DeepSeek V4.1 Flash/V4 Pro, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4) in Claude Code, OpenCode, Cursor & Cline.",
+  "type": "module",
+  "bin": {
+    "chinese-llm-kit": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "list": "node ./bin/cli.mjs list",
+    "test": "node --test ./test/cli.test.mjs"
+  },
+  "keywords": [
+    "deepseek",
+    "deepseek-v4",
+    "kimi",
+    "kimi-k3",
+    "qwen",
+    "qwen4-max",
+    "glm-5",
+    "minimax-m4",
+    "claude-code",
+    "opencode",
+    "cursor",
+    "cline",
+    "openai-compatible",
+    "anthropic-messages",
+    "llm-benchmark",
+    "coding-agent"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

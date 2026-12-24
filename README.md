@@ -1,0 +1,132 @@
+# Chinese LLM Coding Kit
+
+> Zero-dependency CLI, ready-to-use config templates, and streaming TTFT benchmark for running **16 top Chinese LLMs** (`DeepSeek V4.1 Flash`, `DeepSeek V4 Pro`, `Kimi K3.1 Pro`, `Qwen4 Max`, `GLM-5.4`, `MiniMax M4`, `Doubao Seed 2.1 Pro`, `Hunyuan 4`, `ERNIE 5.1`) inside **Claude Code**, **OpenCode**, **Cursor**, and **Cline**.
+
+Works with **any** official provider key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway) — or via a single OpenAI (`/v1`) & Anthropic (`/v1/messages`) compatible key with **zero `+86` phone verification** on [Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter).
+
+---
+
+## Why This Kit?
+
+Overseas developers running coding agents hit three recurring headaches when trying frontier Chinese models:
+
+1. **Fragmented configs** across Claude Code (Anthropic `/v1/messages`), OpenCode (`opencode.json`), Cursor, and Cline.
+2. **Account & billing friction** (`+86` SMS verification, domestic-only payment cards, separate API keys per vendor).
+3. **Runaway agent costs** when heavy flagship models are used for repetitive lint fixes, git commits, and repo grep instead of splitting traffic into **Flagship + Flash** tiers.
+
+This lightweight, MIT-licensed toolkit (Node 18+, **0 npm dependencies**) lets you:
+- Generate clean configs for **Claude Code**, **OpenCode**, **Cursor**, and **Cline** in one command.
+- Split heavy vs. fast sub-agent tasks (e.g., `deepseek-v4-pro` / `kimi-k3.1-pro` / `qwen4-max` + `deepseek-v4.1-flash`).
+- Benchmark live **TTFT (Time-To-First-Token)** and **output tokens/sec** against any OpenAI-compatible `/v1` endpoint.
+
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/liubinwork-ux/chinese-llm-coding-kit.git
+cd chinese-llm-coding-kit
+
+# 1. View all 16 models with official list prices & recommended roles
+node bin/cli.mjs list
+
+# 2. Generate Claude Code env config (Anthropic /v1/messages protocol compatible)
+node bin/cli.mjs setup --tool claude-code --provider zichuan --out claude-code.env.sh
+
+# 3. Generate OpenCode config (all 16 models wired up)
+node bin/cli.mjs setup --tool opencode --provider zichuan --out opencode.json
+
+# 4. Or use an official vendor endpoint directly (deepseek, moonshot, dashscope, zhipu, custom)
+node bin/cli.mjs setup --tool cursor --provider deepseek
+node bin/cli.mjs setup --tool cline --provider custom --base-url https://your-gateway.example/v1 --model glm-5.4
+
+# 5. Benchmark TTFT & throughput across models on your own endpoint
+node bin/cli.mjs bench \
+  --base-url https://api.useleadbrief.com/v1 \
+  --api-key "$ZICHUAN_API_KEY" \
+  --models deepseek-v4.1-flash,deepseek-v4-pro,kimi-k3.1-pro,glm-5.4
+```
+
+---
+
+## Supported Coding Tools
+
+### 1. Claude Code (Anthropic `/v1/messages` Compatible)
+
+```bash
+export ZICHUAN_API_KEY="zc-vk-your-key"
+source templates/claude-code.env.sh
+claude
+```
+
+Or generate for any provider:
+```bash
+node bin/cli.mjs setup --tool claude-code --provider zichuan
+```
+
+> **Note:** Zichuan AI provides Anthropic `/v1/messages` and OpenAI `/v1` **protocol compatibility** routed exclusively to 16 compliant Chinese LLMs (it does not resell overseas closed-source models).
+
+### 2. OpenCode (`opencode.json`)
+
+```bash
+node bin/cli.mjs setup --tool opencode --provider zichuan --out opencode.json
+export ZICHUAN_API_KEY="zc-vk-your-key"
+opencode
+```
+
+### 3. Cursor & Cline
+
+```bash
+node bin/cli.mjs setup --tool cursor --provider zichuan
+node bin/cli.mjs setup --tool cline --provider zichuan
+```
+
+### 4. Python / OpenAI SDK
+
+See [`templates/openai_quickstart.py`](./templates/openai_quickstart.py) for a 20-line Flagship + Flash routing example.
+
+---
+
+## 16 Active Chinese LLMs Reference (2026)
+
+| Model ID | Vendor | Context | Official List In / Out / Cache ($/1M) | Recommended Coding Role |
+| :--- | :--- | ---: | :--- | :--- |
+| `deepseek-v4.1-flash` | DeepSeek | 128K | `$0.15 / $0.60 / $0.015` | Ultra-cheap sub-agent: lint, commit, grep (down to `$0.087/1M` on Standard plan) |
+| `deepseek-v4-pro` | DeepSeek | 128K | `$0.60 / $2.20 / $0.060` | Daily flagship coding with 90% prompt-cache discount |
+| `kimi-k3.1-pro` | Moonshot | 256K | `$0.60 / $2.40 / $0.150` | Long-context repository comprehension & multi-file edits |
+| `kimi-k2.7-code` | Moonshot | 256K | `$0.60 / $2.40 / $0.150` | Code-specialized patch & agent loops |
+| `qwen4-max` | Alibaba Qwen | 128K | `$1.00 / $4.00 / $0.100` | System architecture & heavy multi-module refactoring |
+| `qwen3.8-max` | Alibaba Qwen | 128K | `$0.80 / $3.20 / $0.080` | General reasoning & structured tool calling |
+| `qwen3.8-flash` | Alibaba Qwen | 128K | `$0.10 / $0.40 / $0.010` | Fast classification & lightweight helpers |
+| `glm-5.4` | Zhipu AI | 128K | `$0.70 / $2.60 / $0.070` | Balanced `1.00x` flagship with reliable tool use |
+| `glm-5.3` | Zhipu AI | 128K | `$0.60 / $2.20 / $0.060` | Daily coding & bilingual technical workflows |
+| `glm-5.3-flash` | Zhipu AI | 128K | `$0.08 / $0.30 / $0.010` | Low-cost quick drafts & reasoning |
+| `minimax-m4` | MiniMax | 256K | `$0.35 / $1.40 / $0.035` | High-throughput long-running coding agents |
+| `minimax-m3` | MiniMax | 128K | `$0.30 / $1.20 / $0.030` | Fast multi-turn tool sessions |
+| `doubao-seed-2.1-pro` | ByteDance | 128K | `$0.50 / $2.00 / $0.120` | Engineering synthesis at `1.00x` multiplier |
+| `doubao-seed-2.1-turbo` | ByteDance | 128K | `$0.12 / $0.48 / $0.030` | High-speed autocomplete & batch edits |
+| `hunyuan-4` | Tencent | 128K | `$0.70 / $2.60 / $0.070` | Cross-lingual engineering tasks |
+| `ernie-5.1` | Baidu | 128K | `$0.60 / $2.40 / $0.060` | Knowledge-heavy docs & reasoning |
+
+---
+
+## Need One Key Without `+86` Phone Verification?
+
+If you don't want to manage 8 separate Chinese vendor accounts, SMS checks, or domestic payment cards, **[Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)** runs a stateless Singapore edge gateway covering all 16 models above with USD checkout (via Creem), 30-minute Prompt Cache affinity, and hard spend caps (`subscription_only` mode):
+
+- **$6.00 Trial Pack** (60,000 credits, 180-day validity, zero recurring billing): [Try $6.00 Pack](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+- **Starter Coding Plan ($10.62/mo)** — 120,000 monthly credits + 30 free daily lightweight calls
+- **Standard Coding Plan ($30.62/mo)** — 360,000 monthly credits + **zero 5-hour window cap** + 60 free daily lightweight calls: [Compare Plans](https://www.useleadbrief.com/subscription?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+- **English API & Agent Guides**: [docs.useleadbrief.com/en/](https://docs.useleadbrief.com/en/?utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+
+---
+
+## Run Tests
+
+```bash
+npm test
+```
+
+## License
+
+[MIT](./LICENSE)

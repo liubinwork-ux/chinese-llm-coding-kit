@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "zichuan": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Zichuan AI (16 Chinese LLMs)",
+      "options": {
+        "baseURL": "https://api.useleadbrief.com/v1",
+        "apiKey": "{env:ZICHUAN_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4-pro": { "name": "DeepSeek V4 Pro" },
+        "deepseek-v4.1-flash": { "name": "DeepSeek V4.1 Flash" },
+        "kimi-k3.1-pro": { "name": "Kimi K3.1 Pro" },
+        "kimi-k2.7-code": { "name": "Kimi K2.7 Code" },
+        "qwen4-max": { "name": "Qwen4 Max" },
+        "glm-5.4": { "name": "GLM-5.4" },
+        "minimax-m4": { "name": "MiniMax M4" },
+        "doubao-seed-2.1-pro": { "name": "Doubao Seed 2.1 Pro" }
+      }
+    }
+  },
+  "model": "zichuan/deepseek-v4-pro",
+  "small_model": "zichuan/deepseek-v4.1-flash"
+}
