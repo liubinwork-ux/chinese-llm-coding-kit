@@ -98,12 +98,12 @@ See [`templates/openai_quickstart.py`](./templates/openai_quickstart.py) for a 2
 | `qwen4-max` | Alibaba Qwen | 128K | `$1.00 / $4.00 / $0.100` | System architecture & heavy multi-module refactoring |
 | `qwen3.8-max` | Alibaba Qwen | 128K | `$0.80 / $3.20 / $0.080` | General reasoning & structured tool calling |
 | `qwen3.8-flash` | Alibaba Qwen | 128K | `$0.10 / $0.40 / $0.010` | Fast classification & lightweight helpers |
-| `glm-5.4` | Zhipu AI | 128K | `$0.70 / $2.60 / $0.070` | Balanced `1.00x` flagship with reliable tool use |
+| `glm-5.4` | Zhipu AI | 128K | `$0.70 / $2.60 / $0.070` | Balanced flagship with reliable tool use |
 | `glm-5.3` | Zhipu AI | 128K | `$0.60 / $2.20 / $0.060` | Daily coding & bilingual technical workflows |
 | `glm-5.3-flash` | Zhipu AI | 128K | `$0.08 / $0.30 / $0.010` | Low-cost quick drafts & reasoning |
 | `minimax-m4` | MiniMax | 256K | `$0.35 / $1.40 / $0.035` | High-throughput long-running coding agents |
 | `minimax-m3` | MiniMax | 128K | `$0.30 / $1.20 / $0.030` | Fast multi-turn tool sessions |
-| `doubao-seed-2.1-pro` | ByteDance | 128K | `$0.50 / $2.00 / $0.120` | Engineering synthesis at `1.00x` multiplier |
+| `doubao-seed-2.1-pro` | ByteDance | 128K | `$0.50 / $2.00 / $0.120` | Engineering synthesis |
 | `doubao-seed-2.1-turbo` | ByteDance | 128K | `$0.12 / $0.48 / $0.030` | High-speed autocomplete & batch edits |
 | `hunyuan-4` | Tencent | 128K | `$0.70 / $2.60 / $0.070` | Cross-lingual engineering tasks |
 | `ernie-5.1` | Baidu | 128K | `$0.60 / $2.40 / $0.060` | Knowledge-heavy docs & reasoning |
