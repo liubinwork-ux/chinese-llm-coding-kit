@@ -92,21 +92,21 @@ See [`templates/openai_quickstart.py`](./templates/openai_quickstart.py) for a 2
 | Model ID | Vendor | Context | Official List In / Out / Cache ($/1M) | Recommended Coding Role |
 | :--- | :--- | ---: | :--- | :--- |
 | `deepseek-v4.1-flash` | DeepSeek | 128K | `$0.15 / $0.60 / $0.015` | Ultra-cheap sub-agent: lint, commit, grep (down to `$0.087/1M` on Standard plan) |
-| `deepseek-v4-pro` | DeepSeek | 128K | `$0.60 / $2.20 / $0.060` | Daily flagship coding with 90% prompt-cache discount |
-| `kimi-k3.1-pro` | Moonshot | 256K | `$0.60 / $2.40 / $0.150` | Long-context repository comprehension & multi-file edits |
-| `kimi-k2.7-code` | Moonshot | 256K | `$0.60 / $2.40 / $0.150` | Code-specialized patch & agent loops |
-| `qwen4-max` | Alibaba Qwen | 128K | `$1.00 / $4.00 / $0.100` | System architecture & heavy multi-module refactoring |
-| `qwen3.8-max` | Alibaba Qwen | 128K | `$0.80 / $3.20 / $0.080` | General reasoning & structured tool calling |
-| `qwen3.8-flash` | Alibaba Qwen | 128K | `$0.10 / $0.40 / $0.010` | Fast classification & lightweight helpers |
-| `glm-5.4` | Zhipu AI | 128K | `$0.70 / $2.60 / $0.070` | Balanced flagship with reliable tool use |
-| `glm-5.3` | Zhipu AI | 128K | `$0.60 / $2.20 / $0.060` | Daily coding & bilingual technical workflows |
-| `glm-5.3-flash` | Zhipu AI | 128K | `$0.08 / $0.30 / $0.010` | Low-cost quick drafts & reasoning |
-| `minimax-m4` | MiniMax | 256K | `$0.35 / $1.40 / $0.035` | High-throughput long-running coding agents |
-| `minimax-m3` | MiniMax | 128K | `$0.30 / $1.20 / $0.030` | Fast multi-turn tool sessions |
-| `doubao-seed-2.1-pro` | ByteDance | 128K | `$0.50 / $2.00 / $0.120` | Engineering synthesis |
-| `doubao-seed-2.1-turbo` | ByteDance | 128K | `$0.12 / $0.48 / $0.030` | High-speed autocomplete & batch edits |
-| `hunyuan-4` | Tencent | 128K | `$0.70 / $2.60 / $0.070` | Cross-lingual engineering tasks |
-| `ernie-5.1` | Baidu | 128K | `$0.60 / $2.40 / $0.060` | Knowledge-heavy docs & reasoning |
+| `deepseek-v4-pro` | DeepSeek | 128K | `$1.85 / $3.70 / $0.160` | Daily flagship coding with >90% prompt-cache discount |
+| `kimi-k3.1-pro` | Moonshot | 256K | `$2.00 / $10.50 / $0.200` | Long-context repository comprehension & multi-file edits |
+| `kimi-k2.7-code` | Moonshot | 256K | `$1.00 / $4.15 / $0.250` | Code-specialized patch & agent loops |
+| `qwen4-max` | Alibaba Qwen | 128K | `$1.55 / $4.65 / $0.080` | System architecture & heavy multi-module refactoring |
+| `qwen3.8-max` | Alibaba Qwen | 128K | `$1.85 / $5.55 / $0.160` | General reasoning & structured tool calling |
+| `qwen3.8-flash` | Alibaba Qwen | 128K | `$0.125 / $0.42 / $0.016` | Fast classification & lightweight helpers |
+| `glm-5.4` | Zhipu AI | 128K | `$1.25 / $4.30 / $0.310` | Balanced flagship with reliable tool use |
+| `glm-5.3` | Zhipu AI | 128K | `$1.25 / $4.30 / $0.310` | Daily coding & bilingual technical workflows |
+| `glm-5.3-flash` | Zhipu AI | 128K | `$0.125 / $0.43 / $0.036` | Low-cost quick drafts & reasoning (`~$0.080/1M` on Standard) |
+| `minimax-m4` | MiniMax | 256K | `$0.77 / $3.08 / $0.050` | High-throughput long-running coding agents |
+| `minimax-m3` | MiniMax | 128K | `$0.65 / $2.60 / $0.130` | Fast multi-turn tool sessions |
+| `doubao-seed-2.1-pro` | ByteDance | 128K | `$0.92 / $4.62 / $0.185` | Engineering synthesis |
+| `doubao-seed-2.1-turbo` | ByteDance | 128K | `$0.46 / $2.31 / $0.095` | High-speed autocomplete & batch edits |
+| `hunyuan-4` | Tencent | 128K | `$0.92 / $2.77 / $0.050` | Cross-lingual engineering tasks |
+| `ernie-5.1` | Baidu | 128K | `$0.62 / $2.77 / $0.000` | Knowledge-heavy docs & reasoning |
 
 ---
 

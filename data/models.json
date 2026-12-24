@@ -16,10 +16,10 @@
     "vendor": "DeepSeek",
     "tier": "flagship",
     "context_k": 128,
-    "list_in_usd_1m": 0.6,
-    "list_out_usd_1m": 2.2,
-    "list_cache_usd_1m": 0.06,
-    "best_for": "Daily flagship coding, debugging, multi-file edits with 90% prompt-cache savings"
+    "list_in_usd_1m": 1.85,
+    "list_out_usd_1m": 3.7,
+    "list_cache_usd_1m": 0.16,
+    "best_for": "Daily flagship coding, debugging, multi-file edits with 90%+ prompt-cache savings"
   },
   {
     "id": "kimi-k3.1-pro",
@@ -27,9 +27,9 @@
     "vendor": "Moonshot",
     "tier": "flagship",
     "context_k": 256,
-    "list_in_usd_1m": 0.6,
-    "list_out_usd_1m": 2.4,
-    "list_cache_usd_1m": 0.15,
+    "list_in_usd_1m": 2.0,
+    "list_out_usd_1m": 10.5,
+    "list_cache_usd_1m": 0.2,
     "best_for": "Long-context repository comprehension & multi-file agent reasoning"
   },
   {
@@ -38,9 +38,9 @@
     "vendor": "Moonshot",
     "tier": "coding",
     "context_k": 256,
-    "list_in_usd_1m": 0.6,
-    "list_out_usd_1m": 2.4,
-    "list_cache_usd_1m": 0.15,
+    "list_in_usd_1m": 1.0,
+    "list_out_usd_1m": 4.15,
+    "list_cache_usd_1m": 0.25,
     "best_for": "Code-specialized agent loops & repository patch generation"
   },
   {
@@ -49,9 +49,9 @@
     "vendor": "Alibaba Qwen",
     "tier": "flagship",
     "context_k": 128,
-    "list_in_usd_1m": 1.0,
-    "list_out_usd_1m": 4.0,
-    "list_cache_usd_1m": 0.1,
+    "list_in_usd_1m": 1.55,
+    "list_out_usd_1m": 4.65,
+    "list_cache_usd_1m": 0.08,
     "best_for": "Complex system architecture design & heavy multi-module refactoring"
   },
   {
@@ -60,9 +60,9 @@
     "vendor": "Alibaba Qwen",
     "tier": "flagship",
     "context_k": 128,
-    "list_in_usd_1m": 0.8,
-    "list_out_usd_1m": 3.2,
-    "list_cache_usd_1m": 0.08,
+    "list_in_usd_1m": 1.85,
+    "list_out_usd_1m": 5.55,
+    "list_cache_usd_1m": 0.16,
     "best_for": "General reasoning & structured tool calling"
   },
   {
@@ -71,9 +71,9 @@
     "vendor": "Alibaba Qwen",
     "tier": "fast",
     "context_k": 128,
-    "list_in_usd_1m": 0.1,
-    "list_out_usd_1m": 0.4,
-    "list_cache_usd_1m": 0.01,
+    "list_in_usd_1m": 0.125,
+    "list_out_usd_1m": 0.42,
+    "list_cache_usd_1m": 0.016,
     "best_for": "Ultra-fast classification, summarization & lightweight IDE helpers"
   },
   {
@@ -82,9 +82,9 @@
     "vendor": "Zhipu AI",
     "tier": "flagship",
     "context_k": 128,
-    "list_in_usd_1m": 0.7,
-    "list_out_usd_1m": 2.6,
-    "list_cache_usd_1m": 0.07,
+    "list_in_usd_1m": 1.25,
+    "list_out_usd_1m": 4.3,
+    "list_cache_usd_1m": 0.31,
     "best_for": "Balanced flagship with reliable function calling & coding accuracy"
   },
   {
@@ -93,9 +93,9 @@
     "vendor": "Zhipu AI",
     "tier": "coding",
     "context_k": 128,
-    "list_in_usd_1m": 0.6,
-    "list_out_usd_1m": 2.2,
-    "list_cache_usd_1m": 0.06,
+    "list_in_usd_1m": 1.25,
+    "list_out_usd_1m": 4.3,
+    "list_cache_usd_1m": 0.31,
     "best_for": "Reliable daily coding & bilingual technical workflows"
   },
   {
@@ -104,9 +104,9 @@
     "vendor": "Zhipu AI",
     "tier": "fast",
     "context_k": 128,
-    "list_in_usd_1m": 0.08,
-    "list_out_usd_1m": 0.3,
-    "list_cache_usd_1m": 0.01,
+    "list_in_usd_1m": 0.125,
+    "list_out_usd_1m": 0.43,
+    "list_cache_usd_1m": 0.036,
     "best_for": "Low-cost reasoning & quick drafts"
   },
   {
@@ -115,10 +115,10 @@
     "vendor": "MiniMax",
     "tier": "flagship",
     "context_k": 256,
-    "list_in_usd_1m": 0.35,
-    "list_out_usd_1m": 1.4,
-    "list_cache_usd_1m": 0.035,
-    "best_for": "High-throughput long-running coding agents with low cache-read cost"
+    "list_in_usd_1m": 0.77,
+    "list_out_usd_1m": 3.08,
+    "list_cache_usd_1m": 0.05,
+    "best_for": "High-throughput long-running coding agents with 93%+ cache-read savings"
   },
   {
     "id": "minimax-m3",
@@ -126,9 +126,9 @@
     "vendor": "MiniMax",
     "tier": "coding",
     "context_k": 128,
-    "list_in_usd_1m": 0.3,
-    "list_out_usd_1m": 1.2,
-    "list_cache_usd_1m": 0.03,
+    "list_in_usd_1m": 0.65,
+    "list_out_usd_1m": 2.6,
+    "list_cache_usd_1m": 0.13,
     "best_for": "Fast multi-turn tool-use sessions"
   },
   {
@@ -137,9 +137,9 @@
     "vendor": "ByteDance",
     "tier": "flagship",
     "context_k": 128,
-    "list_in_usd_1m": 0.5,
-    "list_out_usd_1m": 2.0,
-    "list_cache_usd_1m": 0.12,
+    "list_in_usd_1m": 0.92,
+    "list_out_usd_1m": 4.62,
+    "list_cache_usd_1m": 0.185,
     "best_for": "Engineering synthesis & structured code generation"
   },
   {
@@ -148,9 +148,9 @@
     "vendor": "ByteDance",
     "tier": "fast",
     "context_k": 128,
-    "list_in_usd_1m": 0.12,
-    "list_out_usd_1m": 0.48,
-    "list_cache_usd_1m": 0.03,
+    "list_in_usd_1m": 0.46,
+    "list_out_usd_1m": 2.31,
+    "list_cache_usd_1m": 0.095,
     "best_for": "High-speed autocomplete & batch code transformations"
   },
   {
@@ -159,9 +159,9 @@
     "vendor": "Tencent",
     "tier": "flagship",
     "context_k": 128,
-    "list_in_usd_1m": 0.7,
-    "list_out_usd_1m": 2.6,
-    "list_cache_usd_1m": 0.07,
+    "list_in_usd_1m": 0.92,
+    "list_out_usd_1m": 2.77,
+    "list_cache_usd_1m": 0.05,
     "best_for": "General engineering & Chinese/English cross-lingual tasks"
   },
   {
@@ -170,9 +170,9 @@
     "vendor": "Baidu",
     "tier": "flagship",
     "context_k": 128,
-    "list_in_usd_1m": 0.6,
-    "list_out_usd_1m": 2.4,
-    "list_cache_usd_1m": 0.06,
+    "list_in_usd_1m": 0.62,
+    "list_out_usd_1m": 2.77,
+    "list_cache_usd_1m": 0.0,
     "best_for": "Reasoning & knowledge-heavy software documentation"
   }
 ]
