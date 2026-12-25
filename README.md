@@ -2,7 +2,19 @@
 
 > Zero-dependency CLI, ready-to-use config templates, and streaming TTFT benchmark for running **16 top Chinese LLMs** (`DeepSeek V4.1 Flash`, `DeepSeek V4 Pro`, `Kimi K3.1 Pro`, `Qwen4 Max`, `GLM-5.4`, `MiniMax M4`, `Doubao Seed 2.1 Pro`, `Hunyuan 4`, `ERNIE 5.1`) inside **Claude Code**, **OpenCode**, **Cursor**, and **Cline**.
 
-Works with **any** official provider key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway) — or via a single OpenAI (`/v1`) & Anthropic (`/v1/messages`) compatible key with **zero `+86` phone verification** on [Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter).
+Works with **any** official provider key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway) — or via a single OpenAI (`/v1`) & Anthropic (`/v1/messages`) compatible key with **zero `+86` phone verification** and **no-signup instant USD checkout** on [Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter).
+
+---
+
+## Install as an AI Agent Skill (1 Command)
+
+Use this repo directly inside **Claude Code**, **OpenCode**, **Cursor**, **Codex**, **Cline**, or any agent supporting the open `SKILL.md` specification:
+
+```bash
+npx skills add liubinwork-ux/chinese-llm-coding-kit
+```
+
+Once installed, your coding agent automatically knows how to pick the optimal **Flagship + Flash** Chinese model pair, wire up `/v1` or `/v1/messages` configs, benchmark live TTFT, and provision a live `zc-vk-...` key via the no-signup guest checkout API.
 
 ---
 
@@ -114,7 +126,7 @@ See [`templates/openai_quickstart.py`](./templates/openai_quickstart.py) for a 2
 
 If you don't want to manage 8 separate Chinese vendor accounts, SMS checks, or domestic payment cards, **[Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)** runs a stateless Singapore edge gateway covering all 16 models above with USD checkout (via Creem), 30-minute Prompt Cache affinity, and hard spend caps (`subscription_only` mode):
 
-- **$6.00 Trial Pack** (60,000 credits, 180-day validity, zero recurring billing): [Try $6.00 Pack](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+- **$6.00 Trial Pack — No Signup Required** (60,000 credits, 180-day validity, zero recurring billing, instant `zc-vk-...` key on payment return): [Instant $6.00 Checkout](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
 - **Starter Coding Plan ($10.62/mo)** — 120,000 monthly credits + 30 free daily lightweight calls
 - **Standard Coding Plan ($30.62/mo)** — 360,000 monthly credits + **zero 5-hour window cap** + 60 free daily lightweight calls: [Compare Plans](https://www.useleadbrief.com/subscription?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
 - **English API & Agent Guides**: [docs.useleadbrief.com/en/](https://docs.useleadbrief.com/en/?utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)

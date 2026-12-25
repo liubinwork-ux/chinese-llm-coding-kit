@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -8,6 +9,15 @@ import { generateConfig, benchmarkModel } from '../bin/cli.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(__dirname, '..', 'bin', 'cli.mjs');
+const SKILL_MD = path.join(__dirname, '..', 'skills', 'chinese-llm-coding-kit', 'SKILL.md');
+
+test('SKILL.md follows Agent Skills open spec and leaks zero internal fields', () => {
+  assert.equal(fs.existsSync(SKILL_MD), true, 'skills/chinese-llm-coding-kit/SKILL.md must exist');
+  const content = fs.readFileSync(SKILL_MD, 'utf8');
+  assert.match(content, /^---\nname:\s*chinese-llm-coding-kit\ndescription:\s*"[^"]+"\nlicense:\s*MIT\n---/);
+  assert.match(content, /\/api\/payment\/guest-checkout/);
+  assert.equal(content.includes('credit_multiplier'), false, 'must not expose internal credit_multiplier');
+});
 
 test('list outputs all 16 active Chinese models in JSON', () => {
   const out = execFileSync(process.execPath, [CLI, 'list', '--json'], { encoding: 'utf8' });
