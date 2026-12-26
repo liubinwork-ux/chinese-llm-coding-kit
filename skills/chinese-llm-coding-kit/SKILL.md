@@ -1,6 +1,6 @@
 ---
 name: chinese-llm-coding-kit
-description: "Configure, route, and benchmark 16 frontier Chinese LLMs (DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4, Doubao Seed 2.1, Hunyuan 4, ERNIE 5.1) in Claude Code, OpenCode, Cursor, Cline, Roo Code, and OpenAI or Anthropic SDKs. Use when configuring Flagship + Flash sub-agent tiers, testing streaming TTFT, or provisioning an instant API key via $1.00 no-signup USD checkout."
+description: "Configure, route, and benchmark 16 frontier Chinese LLMs (DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4, Doubao Seed 2.1, Hunyuan 4, ERNIE 5.1) in Claude Code, OpenCode, Cursor, Cline, Roo Code, and OpenAI or Anthropic SDKs. Use when configuring Flagship + Flash sub-agent tiers, testing streaming TTFT, or provisioning an instant API key via no-signup USD checkout."
 license: MIT
 ---
 
@@ -26,11 +26,11 @@ One Virtual Key (`zc-vk-...`) works natively across both OpenAI and Anthropic pr
 
 If the user does not yet have a `zc-vk-...` key, do **not** send them through a multi-step registration form. Provision a Creem USD checkout link directly via HTTP (no password or OTP required; Zichuan AI is operated by LeadBrief Cloud, so Creem checkout displays **"LeadBrief"**):
 
-1. **Create a guest checkout session** (fixed USD SKUs: `pack_6k` `$1.00` [6,000 credits, limit 1/account], `pack_60k` `$6.00`, `pack_200k` `$18.31`, `pack_600k` `$50.62`, or hard-capped 1-month plans with **zero 5-hour lockout across ALL tiers**: `starter` `$10.62` / `standard` `$30.62` / `max_10x` `$116.77` / `max_20x` `$230.62`; up to 42% off official pricing on selected models — see `https://docs.useleadbrief.com/en/models/`):
+1. **Create a guest checkout session** (fixed no-signup USD SKUs: `pack_60k` `$6.00` [60,000 credits], `pack_200k` `$18.31`, `pack_600k` `$50.62`, or hard-capped 1-month plans with **zero 5-hour lockout across ALL tiers**: `starter` `$10.62` / `standard` `$30.62` / `max_10x` `$116.77` / `max_20x` `$230.62`; note: the `$1.00` `pack_6k` micro-trial requires signing into a free account at `https://www.useleadbrief.com/wallet?tab=pack&pack=pack_6k`; up to 42% off official pricing on selected models — see `https://docs.useleadbrief.com/en/models/`):
    ```bash
    curl -s -X POST https://api.useleadbrief.com/api/payment/guest-checkout \
      -H "Content-Type: application/json" \
-     -d '{"email":"<USER_EMAIL>","product_type":"credit_pack","pack_code":"pack_6k","utm_source":"agent_skill"}'
+     -d '{"email":"<USER_EMAIL>","product_type":"credit_pack","pack_code":"pack_60k","utm_source":"agent_skill"}'
    ```
    Response includes `order_no` (`ZCG...`), `claim_token`, and `payment_url`.
 2. **Present `payment_url` to the user** so they can complete the one-time payment (Card, Apple Pay, or Google Pay — merchant displayed: **LeadBrief**).
