@@ -4,7 +4,22 @@
   "description": "Zero-dependency CLI, config templates & TTFT benchmark for using 16 top Chinese LLMs (DeepSeek V4.1 Flash/V4 Pro, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4) in Claude Code, OpenCode, Cursor & Cline.",
   "type": "module",
   "bin": {
+    "chinese-llm-coding-kit": "./bin/cli.mjs",
     "chinese-llm-kit": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liubinwork-ux/chinese-llm-coding-kit.git"
+  },
+  "homepage": "https://github.com/liubinwork-ux/chinese-llm-coding-kit#readme",
+  "bugs": {
+    "url": "https://github.com/liubinwork-ux/chinese-llm-coding-kit/issues"
   },
   "scripts": {
     "list": "node ./bin/cli.mjs list",
