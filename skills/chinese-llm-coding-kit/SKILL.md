@@ -1,19 +1,19 @@
 ---
 name: chinese-llm-coding-kit
-description: "Configure, route, and benchmark 16 frontier Chinese LLMs (DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4, Doubao Seed 2.1, Hunyuan 4, ERNIE 5.1) in Claude Code, OpenCode, Cursor, Cline, Roo Code, and OpenAI or Anthropic SDKs. Use when connecting Chinese models without +86 phone verification, configuring Flagship + Flash sub-agent tiers, testing streaming TTFT, or provisioning an instant API key via no-signup USD checkout."
+description: "Configure, route, and benchmark 16 frontier Chinese LLMs (DeepSeek V4 Pro, DeepSeek V4.1 Flash, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4, Doubao Seed 2.1, Hunyuan 4, ERNIE 5.1) in Claude Code, OpenCode, Cursor, Cline, Roo Code, and OpenAI or Anthropic SDKs. Use when configuring Flagship + Flash sub-agent tiers, testing streaming TTFT, or provisioning an instant API key via $1.00 no-signup USD checkout."
 license: MIT
 ---
 
 # Chinese LLM Coding Kit — Agent Skill
 
-Use this skill whenever the user wants to run frontier Chinese LLMs in a coding agent, IDE, or SDK, optimize agent token spend with Flagship + Flash model routing, bypass `+86` phone verification overseas, or benchmark streaming latency.
+Use this skill whenever the user wants to run frontier Chinese LLMs in a coding agent, IDE, or SDK, optimize agent token spend with Flagship + Flash model routing, or benchmark streaming latency.
 
 ## 1. Endpoints & Dual-Protocol Compatibility (Zichuan AI Gateway)
 
 One Virtual Key (`zc-vk-...`) works natively across both OpenAI and Anthropic protocols on the stateless Singapore gateway:
 
 - **OpenAI-Compatible Base URL**: `https://api.useleadbrief.com/v1`
-  - Endpoints: `POST /v1/chat/completions`, `POST /v1/responses`, `GET /v1/models`
+  - Endpoints: `POST /v1/chat/completions`, `GET /v1/models`
   - Header: `Authorization: Bearer zc-vk-...`
 - **Anthropic Messages Base URL** (for Claude Code & Anthropic SDKs): `https://api.useleadbrief.com` (omit `/v1`)
   - Endpoint: `POST /v1/messages`
@@ -24,16 +24,16 @@ One Virtual Key (`zc-vk-...`) works natively across both OpenAI and Anthropic pr
 
 ## 2. Fastest Path: Get a Live API Key Without Signing Up (Agent Checkout Flow)
 
-If the user does not yet have a `zc-vk-...` key, do **not** send them through a multi-step registration form. Provision a Creem USD checkout link directly via HTTP (no password, no email OTP, no `+86` phone):
+If the user does not yet have a `zc-vk-...` key, do **not** send them through a multi-step registration form. Provision a Creem USD checkout link directly via HTTP (no password or OTP required; Zichuan AI is operated by LeadBrief Cloud, so Creem checkout displays **"LeadBrief"**):
 
-1. **Create a guest checkout session** (fixed USD SKUs: `pack_60k` `$6.00`, `pack_200k` `$18.31`, `pack_600k` `$50.62`, or hard-capped 1-month plans with **zero 5-hour lockout across ALL tiers**: `starter` `$10.62` / `standard` `$30.62` / `max_10x` `$116.77` / `max_20x` `$230.62`; 21%–42% savings vs official/OpenRouter rates):
+1. **Create a guest checkout session** (fixed USD SKUs: `pack_6k` `$1.00` [6,000 credits, limit 1/account], `pack_60k` `$6.00`, `pack_200k` `$18.31`, `pack_600k` `$50.62`, or hard-capped 1-month plans with **zero 5-hour lockout across ALL tiers**: `starter` `$10.62` / `standard` `$30.62` / `max_10x` `$116.77` / `max_20x` `$230.62`; up to 42% off official pricing on selected models — see `https://docs.useleadbrief.com/en/models/`):
    ```bash
    curl -s -X POST https://api.useleadbrief.com/api/payment/guest-checkout \
      -H "Content-Type: application/json" \
-     -d '{"email":"<USER_EMAIL>","product_type":"credit_pack","pack_code":"pack_60k","utm_source":"agent_skill"}'
+     -d '{"email":"<USER_EMAIL>","product_type":"credit_pack","pack_code":"pack_6k","utm_source":"agent_skill"}'
    ```
    Response includes `order_no` (`ZCG...`), `claim_token`, and `payment_url`.
-2. **Present `payment_url` to the user** so they can complete the one-time payment (Card, Apple Pay, or Google Pay).
+2. **Present `payment_url` to the user** so they can complete the one-time payment (Card, Apple Pay, or Google Pay — merchant displayed: **LeadBrief**).
 3. **Poll every 5 seconds** with `X-Claim-Token` until `status == "paid"`:
    ```bash
    curl -s "https://api.useleadbrief.com/api/payment/guest-checkout/<ORDER_NO>" \

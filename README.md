@@ -1,10 +1,10 @@
 # Chinese LLM Coding Kit
 
-> **Save 21%–42% vs official & OpenRouter rates** · **16 Original Chinese LLMs via 1 API Key** · **Zero 5-Hour Lockout across ALL Hard-Capped Monthly Plans** (`$10.62/mo` Starter to `$230.62/mo` Max 20x).
+> **Up to 42% off official API pricing on selected coding models** · **16 Original Chinese LLMs via 1 API Key** · **Zero 5-Hour Lockout across ALL Hard-Capped Monthly Plans** (`$10.62/mo` Starter to `$230.62/mo` Max 20x).
 
-> Zero-dependency CLI, ready-to-use config templates, and streaming TTFT benchmark for running **16 top Chinese LLMs** (`DeepSeek V4.1 Flash`, `DeepSeek V4 Pro`, `Kimi K3.1 Pro`, `Qwen4 Max`, `GLM-5.4`, `MiniMax M4`, `Doubao Seed 2.1 Pro`, `Hunyuan 4`, `ERNIE 5.1`) inside **Claude Code**, **OpenCode**, **Cursor**, and **Cline**.
+> Zero-dependency CLI, ready-to-use config templates, and streaming TTFT benchmark for running **16 top Chinese LLMs** (`DeepSeek V4.1 Flash`, `DeepSeek V4 Pro`, `Kimi K3.1 Pro`, `Qwen4 Max`, `GLM-5.4`, `GLM-5.3`, `MiniMax M4`, `Doubao Seed 2.1 Pro`, `Hunyuan 4`, `ERNIE 5.1`) inside **Claude Code**, **OpenCode**, **Cursor**, **Cline**, **Roo Code**, and **Aider**.
 
-Works with **any** official provider key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway) — or via a single OpenAI (`/v1`) & Anthropic (`/v1/messages`) compatible key with **zero `+86` phone verification** and **no-signup instant USD checkout** on [Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter).
+Works with **any** official provider key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway) — or via a single OpenAI (`/v1`) & Anthropic (`/v1/messages`) compatible key with **$1.00 no-signup instant USD checkout** on [Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter).
 
 ---
 
@@ -25,7 +25,7 @@ Once installed, your coding agent automatically knows how to pick the optimal **
 Overseas developers running coding agents hit three recurring headaches when trying frontier Chinese models:
 
 1. **Fragmented configs** across Claude Code (Anthropic `/v1/messages`), OpenCode (`opencode.json`), Cursor, and Cline.
-2. **Account & billing friction** (`+86` SMS verification, domestic-only payment cards, separate API keys per vendor).
+2. **Account & billing fragmentation** (managing 6–8 separate vendor balances, SDK keys, and incompatible billing portals).
 3. **Runaway agent costs** when heavy flagship models are used for repetitive lint fixes, git commits, and repo grep instead of splitting traffic into **Flagship + Flash** tiers.
 
 This lightweight, MIT-licensed toolkit (Node 18+, **0 npm dependencies**) lets you:
@@ -124,13 +124,14 @@ See [`templates/openai_quickstart.py`](./templates/openai_quickstart.py) for a 2
 
 ---
 
-## Need One Key Without `+86` Phone Verification?
+## Want One Unified Key & Hard Spend Caps?
 
-If you don't want to manage 8 separate Chinese vendor accounts, SMS checks, or domestic payment cards, **[Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)** runs a stateless Singapore edge gateway covering all 16 models above with USD checkout (via Creem), 30-minute Prompt Cache affinity, and hard spend caps (`subscription_only` mode):
+If you don't want to manage 8 separate vendor accounts and balances, **[Zichuan AI](https://www.useleadbrief.com/?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)** (operated by **LeadBrief Cloud** — Creem checkout displays `"LeadBrief"`) runs a stateless Singapore edge gateway covering all 16 models above with USD checkout, 30-minute Prompt Cache affinity, and hard spend caps (`subscription_only` mode):
 
-- **$6.00 Trial Pack — No Signup Required** (60,000 credits, 180-day validity, zero recurring billing, instant `zc-vk-...` key on payment return): [Instant $6.00 Checkout](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+- **$1.00 Micro-Trial Pack — No Signup Required** (6,000 credits, 30-day validity, limit 1/account, instant `zc-vk-...` key on payment return): [Instant $1.00 Micro-Trial](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_6k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+- **$6.00 Starter Pack — No Signup Required** (60,000 credits, 180-day validity, zero recurring billing): [Instant $6.00 Checkout](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
 - **Starter Coding Plan ($10.62/mo)** — 120,000 monthly credits + **zero 5-hour lockout** + 30 free daily lightweight calls
-- **Standard Coding Plan ($30.62/mo)** — 360,000 monthly credits + **zero 5-hour lockout** + 60 free daily lightweight calls (21%–42% cheaper than official/OpenRouter rates): [Compare Plans](https://www.useleadbrief.com/subscription?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+- **Standard Coding Plan ($30.62/mo)** — 360,000 monthly credits + **zero 5-hour lockout** + 60 free daily lightweight calls (up to **41.7% off official list pricing** on selected coding models — see [16-Model Transparent Pricing Table](https://docs.useleadbrief.com/en/models/)): [Compare Plans](https://www.useleadbrief.com/subscription?lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
 - **English API & Agent Guides**: [docs.useleadbrief.com/en/](https://docs.useleadbrief.com/en/?utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
 
 ---
