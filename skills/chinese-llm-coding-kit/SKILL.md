@@ -26,7 +26,7 @@ One Virtual Key (`zc-vk-...`) works natively across both OpenAI and Anthropic pr
 
 If the user does not yet have a `zc-vk-...` key, do **not** send them through a multi-step registration form. Provision a Creem USD checkout link directly via HTTP (no password, no email OTP, no `+86` phone):
 
-1. **Create a guest checkout session** (fixed USD SKUs: `pack_60k` `$6.00`, `pack_200k` `$18.31`, `pack_600k` `$50.62`, or 1-month plans `starter` `$10.62` / `standard` `$30.62` / `max_10x` `$116.77` / `max_20x` `$230.62`):
+1. **Create a guest checkout session** (fixed USD SKUs: `pack_60k` `$6.00`, `pack_200k` `$18.31`, `pack_600k` `$50.62`, or hard-capped 1-month plans with **zero 5-hour lockout across ALL tiers**: `starter` `$10.62` / `standard` `$30.62` / `max_10x` `$116.77` / `max_20x` `$230.62`; 21%–42% savings vs official/OpenRouter rates):
    ```bash
    curl -s -X POST https://api.useleadbrief.com/api/payment/guest-checkout \
      -H "Content-Type: application/json" \
