@@ -35,27 +35,24 @@ This lightweight, MIT-licensed toolkit (Node 18+, **0 npm dependencies**) lets y
 
 ---
 
-## Quick Start
+## Quick Start (Zero-Clone via `npx`)
 
 ```bash
-git clone https://github.com/liubinwork-ux/chinese-llm-coding-kit.git
-cd chinese-llm-coding-kit
-
 # 1. View all 16 models with official list prices & recommended roles
-node bin/cli.mjs list
+npx chinese-llm-coding-kit list
 
 # 2. Generate Claude Code env config (Anthropic /v1/messages protocol compatible)
-node bin/cli.mjs setup --tool claude-code --provider zichuan --out claude-code.env.sh
+npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan --out claude-code.env.sh
 
 # 3. Generate OpenCode config (all 16 models wired up)
-node bin/cli.mjs setup --tool opencode --provider zichuan --out opencode.json
+npx chinese-llm-coding-kit setup --tool opencode --provider zichuan --out opencode.json
 
 # 4. Or use an official vendor endpoint directly (deepseek, moonshot, dashscope, zhipu, custom)
-node bin/cli.mjs setup --tool cursor --provider deepseek
-node bin/cli.mjs setup --tool cline --provider custom --base-url https://your-gateway.example/v1 --model glm-5.4
+npx chinese-llm-coding-kit setup --tool cursor --provider deepseek
+npx chinese-llm-coding-kit setup --tool cline --provider custom --base-url https://your-gateway.example/v1 --model glm-5.4
 
 # 5. Benchmark TTFT & throughput across models on your own endpoint
-node bin/cli.mjs bench \
+npx chinese-llm-coding-kit bench \
   --base-url https://api.useleadbrief.com/v1 \
   --api-key "$ZICHUAN_API_KEY" \
   --models deepseek-v4.1-flash,deepseek-v4-pro,kimi-k3.1-pro,glm-5.4

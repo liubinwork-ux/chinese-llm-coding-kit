@@ -1,7 +1,7 @@
 import os
 from openai import OpenAI
 
-# Works with any OpenAI-compatible Chinese LLM gateway (no +86 phone needed via Zichuan AI)
+# Works with any OpenAI-compatible Chinese LLM gateway (16 models via 1 key on Zichuan AI)
 client = OpenAI(
     base_url=os.environ.get("OPENAI_BASE_URL", "https://api.useleadbrief.com/v1"),
     api_key=os.environ["ZICHUAN_API_KEY"],

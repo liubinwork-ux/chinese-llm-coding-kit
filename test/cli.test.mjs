@@ -30,6 +30,22 @@ test('list outputs all 16 active Chinese models in JSON', () => {
   assert.ok(list.some((m) => m.id === 'minimax-m4'));
 });
 
+test('CLI works when invoked via node_modules/.bin symlink and package.json includes data & templates', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  assert.ok(pkg.files.includes('data'), 'package.json files must include data/');
+  assert.ok(pkg.files.includes('templates'), 'package.json files must include templates/');
+
+  const tmpDir = fs.mkdtempSync(path.join(path.dirname(__dirname), '.tmp-bin-test-'));
+  try {
+    const symlinkPath = path.join(tmpDir, 'chinese-llm-coding-kit');
+    fs.symlinkSync(CLI, symlinkPath);
+    const out = execFileSync(process.execPath, [symlinkPath, 'list', '--json'], { encoding: 'utf8' });
+    assert.equal(JSON.parse(out).length, 16);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('setup generates valid configs for claude-code, opencode, cursor, and cline', () => {
   const cc = generateConfig({ tool: 'claude-code', provider: 'zichuan' });
   assert.match(cc, /ANTHROPIC_BASE_URL="https:\/\/api\.useleadbrief\.com"/);

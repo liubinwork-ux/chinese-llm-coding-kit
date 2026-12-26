@@ -17,7 +17,7 @@ const MODELS = JSON.parse(
 
 const PROVIDERS = {
   zichuan: {
-    name: 'Zichuan AI (Unified 16 Chinese LLMs, No +86 Phone, USD via Creem)',
+    name: 'Zichuan AI (Unified 16 Chinese LLMs, Up to 42% Off, USD via Creem)',
     openaiBaseUrl: 'https://api.useleadbrief.com/v1',
     anthropicBaseUrl: 'https://api.useleadbrief.com',
     defaultModel: 'deepseek-v4-pro',
@@ -113,10 +113,10 @@ Benchmark options:
   --timeout <ms>       Per-request timeout in ms (default: 30000)
 
 Examples:
-  node bin/cli.mjs list --tier flagship
-  node bin/cli.mjs setup --tool claude-code --provider zichuan
-  node bin/cli.mjs setup --tool opencode --provider zichuan --out opencode.json
-  node bin/cli.mjs bench --base-url https://api.useleadbrief.com/v1 --api-key "$ZICHUAN_API_KEY"
+  npx chinese-llm-coding-kit list --tier flagship
+  npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan
+  npx chinese-llm-coding-kit setup --tool opencode --provider zichuan --out opencode.json
+  npx chinese-llm-coding-kit bench --base-url https://api.useleadbrief.com/v1 --api-key "$ZICHUAN_API_KEY"
 `);
 }
 
@@ -386,7 +386,14 @@ async function cmdBench(flags) {
   }
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+let isMain = false;
+if (process.argv[1]) {
+  try {
+    isMain = fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    isMain = path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
 if (isMain) {
   const [sub, ...rest] = process.argv.slice(2);
   const { flags } = parseFlags(rest);

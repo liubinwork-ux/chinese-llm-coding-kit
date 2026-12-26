@@ -9,6 +9,8 @@
   },
   "files": [
     "bin",
+    "data",
+    "templates",
     "skills",
     "README.md",
     "LICENSE"
