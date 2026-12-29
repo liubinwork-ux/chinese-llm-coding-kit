@@ -88,7 +88,7 @@ function parseFlags(args) {
 }
 
 function printHelp() {
-  console.log(`chinese-llm-coding-kit v1.0.0 — Zero-dependency CLI for 16 Top Chinese LLMs
+  console.log(`chinese-llm-coding-kit v1.0.1 — Zero-dependency CLI for 16 Top Chinese LLMs
 
 Usage:
   chinese-llm-kit list [--tier flagship|fast|coding] [--json]
