@@ -22,24 +22,25 @@ One Virtual Key (`zc-vk-...`) works natively across both OpenAI and Anthropic pr
 
 > You may also target official vendor endpoints directly (`https://api.deepseek.com/v1`, `https://api.moonshot.cn/v1`, `https://dashscope.aliyuncs.com/compatible-mode/v1`, `https://open.bigmodel.cn/api/paas/v4`) if the user already holds domestic vendor keys.
 
-## 2. Fastest Path: Get a Live API Key Without Signing Up (Agent Checkout Flow)
+## 2. Fastest Paths: 7-Day Free Trial (No Card) or No-Signup Instant Key (Agent Checkout Flow)
 
-If the user does not yet have a `zc-vk-...` key, do **not** send them through a multi-step registration form. Provision a Creem USD checkout link directly via HTTP (no password or OTP required; Zichuan AI is operated by LeadBrief Cloud, so Creem checkout displays **"LeadBrief"**):
+- **Zero-Cost Option — 7-Day Free Trial (No Credit Card Required)**: Direct the user to verify their email at `https://www.useleadbrief.com/login?mode=register&lang=en&utm_source=agent_skill` (first verified account per IP/subnet) to immediately unlock **30 free requests/day for 7 days** across 4 fast coding models (`deepseek-v4.1-flash`, `qwen3.8-flash`, `glm-5.3-flash`, `minimax-m3`, max 1,024 output tokens/call, zero debt risk) and generate a Virtual Key (`zc-vk-...`) in `/keys`.
+- **No-Signup Instant Key Option (All 16 Models via Agent Checkout API)**: If the user wants all 16 models immediately without registering, provision a Creem USD checkout link directly via HTTP (no password or OTP required; Creem checkout displays **"Zichuan AI"**):
 
-1. **Create a guest checkout session** (fixed no-signup USD SKUs: `pack_60k` `$6.00` [60,000 credits], `pack_200k` `$18.31`, `pack_600k` `$50.62`, or hard-capped 1-month plans with **zero 5-hour lockout across ALL tiers**: `starter` `$10.62` / `standard` `$30.62` / `max_10x` `$116.77` / `max_20x` `$230.62`; note: the `$1.00` `pack_6k` micro-trial requires signing into a free account at `https://www.useleadbrief.com/wallet?tab=pack&pack=pack_6k`; up to 42% off official pricing on selected models — see `https://docs.useleadbrief.com/en/models/`):
+1. **Create a guest checkout session** (fixed no-signup USD SKUs: `pack_60k` `$6` [60,000 credits], `pack_200k` `$19`, `pack_600k` `$51`, or hard-capped 1-month plans with **zero 5-hour lockout across ALL tiers**: `starter` `$11` / **`deepseek_coding` `$19` [220,000 credits, DeepSeek V4 Pro + V4.1 Flash dual-core, flat 24/7 rate]** / `standard` `$31` / `max_10x` `$117` / `max_20x` `$231`; note: the `$1` `pack_6k` micro-trial and self-serve Team plans `$51`/`$170` per seat are available after signing in at `https://www.useleadbrief.com/wallet?lang=en`; up to 42% off official pricing on selected models — see `https://docs.useleadbrief.com/en/models/`):
    ```bash
    curl -s -X POST https://api.useleadbrief.com/api/payment/guest-checkout \
      -H "Content-Type: application/json" \
      -d '{"email":"<USER_EMAIL>","product_type":"credit_pack","pack_code":"pack_60k","utm_source":"agent_skill"}'
    ```
    Response includes `order_no` (`ZCG...`), `claim_token`, and `payment_url`.
-2. **Present `payment_url` to the user** so they can complete the one-time payment (Card, Apple Pay, or Google Pay — merchant displayed: **LeadBrief**).
+2. **Present `payment_url` to the user** so they can complete the one-time payment (Card, Apple Pay, or Google Pay — merchant displayed: **Zichuan AI**).
 3. **Poll every 5 seconds** with `X-Claim-Token` until `status == "paid"`:
    ```bash
    curl -s "https://api.useleadbrief.com/api/payment/guest-checkout/<ORDER_NO>" \
      -H "X-Claim-Token: <CLAIM_TOKEN>"
    ```
-   Save `api_key` (`zc-vk-...`) immediately — for security, the plaintext secret expires 10 minutes after first claim. (If the email is already registered, the API returns `409 email_exists`; direct the user to `https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k`.)
+   Save `api_key` (`zc-vk-...`) immediately — for security, the plaintext secret expires 10 minutes after first claim. (If the email is already registered, the API returns `409 email_exists`; direct the user to `https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en`.)
 
 ## 3. Recommended Tiered Model Routing (16 Active Chinese Models)
 
