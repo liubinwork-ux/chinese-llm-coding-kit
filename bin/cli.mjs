@@ -88,15 +88,15 @@ function parseFlags(args) {
 }
 
 function printHelp() {
-  console.log(`chinese-llm-coding-kit v1.0.1 — Zero-dependency CLI for 16 Top Chinese LLMs
+  console.log(`chinese-llm-coding-kit v1.0.2 — Zero-dependency CLI for 16 Top Chinese LLMs
 
 Usage:
   chinese-llm-kit list [--tier flagship|fast|coding] [--json]
-  chinese-llm-kit setup --tool <claude-code|opencode|cursor|cline> [options]
+  chinese-llm-kit setup --tool <claude-code|omp|opencode|cursor|cline> [options]
   chinese-llm-kit bench --base-url <URL> --api-key <KEY> [options]
 
 Setup options:
-  --tool <name>        Target coding tool: claude-code, opencode, cursor, cline
+  --tool <name>        Target coding tool: claude-code, omp, opencode, cursor, cline
   --provider <name>    Provider preset: zichuan (default), deepseek, moonshot, dashscope, zhipu, custom
   --base-url <url>     Override API base URL
   --model <id>         Primary flagship model ID (default: provider preset)
@@ -115,8 +115,12 @@ Benchmark options:
 Examples:
   npx chinese-llm-coding-kit list --tier flagship
   npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan
+  npx chinese-llm-coding-kit setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml
   npx chinese-llm-coding-kit setup --tool opencode --provider zichuan --out opencode.json
   npx chinese-llm-coding-kit bench --base-url https://api.useleadbrief.com/v1 --api-key "$ZICHUAN_API_KEY"
+
+Need a key? 7-Day Free Trial (no card, 30 calls/day · 32K ctx):
+  https://www.useleadbrief.com/login?mode=register&lang=en&utm_source=github&utm_medium=cli_help&utm_campaign=oss_starter
 `);
 }
 
@@ -162,6 +166,34 @@ export function generateConfig({ tool, provider = 'zichuan', baseUrl, model, fas
         `export ANTHROPIC_DEFAULT_HAIKU_MODEL="${fast}"`,
         '',
       ].join('\n');
+
+    case 'omp': {
+      const ompModels =
+        provider === 'zichuan'
+          ? MODELS.map((m) => ({ id: m.id, name: m.name, contextWindow: m.context_k * 1024 }))
+          : [
+              { id: primary, name: primary, contextWindow: 128000 },
+              ...(fast && fast !== primary ? [{ id: fast, name: fast, contextWindow: 128000 }] : []),
+            ];
+      const yamlLines = [
+        `# Oh My Pi (omp) custom provider — ${preset.name}`,
+        `# Save to ~/.omp/agent/models.yml, then run:`,
+        `#   export ${preset.envKeyName}="zc-vk-your-key" && omp --model ${provider}/${fast || primary}`,
+        'providers:',
+        `  ${provider}:`,
+        `    baseUrl: ${openaiUrl}`,
+        `    apiKey: ${apiKey || preset.envKeyName}`,
+        '    api: openai-completions',
+        '    models:',
+        ...ompModels.flatMap((m) => [
+          `      - id: ${m.id}`,
+          `        name: ${m.name}`,
+          `        contextWindow: ${m.contextWindow}`,
+        ]),
+        '',
+      ];
+      return yamlLines.join('\n');
+    }
 
     case 'opencode': {
       const modelsObj = {};
@@ -226,14 +258,14 @@ export function generateConfig({ tool, provider = 'zichuan', baseUrl, model, fas
     }
 
     default:
-      throw new Error(`Unknown tool "${tool}". Supported: claude-code, opencode, cursor, cline`);
+      throw new Error(`Unknown tool "${tool}". Supported: claude-code, omp, opencode, cursor, cline`);
   }
 }
 
 function cmdSetup(flags) {
   const tool = flags.tool;
   if (!tool) {
-    console.error('Error: --tool is required (claude-code | opencode | cursor | cline)');
+    console.error('Error: --tool is required (claude-code | omp | opencode | cursor | cline)');
     process.exit(1);
   }
   const output = generateConfig({

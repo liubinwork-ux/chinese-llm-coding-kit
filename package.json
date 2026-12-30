@@ -1,7 +1,7 @@
 {
   "name": "chinese-llm-coding-kit",
-  "version": "1.0.1",
-  "description": "Zero-dependency CLI, config templates & TTFT benchmark for using 16 top Chinese LLMs (DeepSeek V4.1 Flash/V4 Pro, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4) in Claude Code, OpenCode, Cursor & Cline.",
+  "version": "1.0.2",
+  "description": "Zero-dependency CLI, config templates & TTFT benchmark for using 16 top Chinese LLMs (DeepSeek V4.1 Flash/V4 Pro, Kimi K3.1 Pro, Qwen4 Max, GLM-5.4, MiniMax M4) in Claude Code, OpenCode, Oh My Pi (omp), Cursor & Cline.",
   "type": "module",
   "bin": {
     "chinese-llm-coding-kit": "bin/cli.mjs",
@@ -38,6 +38,8 @@
     "minimax-m4",
     "claude-code",
     "opencode",
+    "oh-my-pi",
+    "omp",
     "cursor",
     "cline",
     "openai-compatible",

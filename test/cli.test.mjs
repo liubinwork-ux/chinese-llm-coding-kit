@@ -62,6 +62,12 @@ test('setup generates valid configs for claude-code, opencode, cursor, and cline
   const cline = JSON.parse(generateConfig({ tool: 'cline', provider: 'custom', baseUrl: 'https://example.test/v1', model: 'glm-5.4' }));
   assert.equal(cline.openAiBaseUrl, 'https://example.test/v1');
   assert.equal(cline.openAiModelId, 'glm-5.4');
+
+  const omp = generateConfig({ tool: 'omp', provider: 'zichuan' });
+  assert.match(omp, /baseUrl: https:\/\/api\.useleadbrief\.com\/v1/);
+  assert.match(omp, /apiKey: ZICHUAN_API_KEY/);
+  assert.match(omp, /api: openai-completions/);
+  assert.match(omp, /- id: deepseek-v4\.1-flash/);
 });
 
 test('benchmarkModel parses streaming SSE and computes TTFT and tokens/s', async () => {
