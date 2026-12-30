@@ -2,11 +2,13 @@
 
 ![Chinese LLM Coding Kit — 1-Command Setup for 16 Chinese LLMs](./assets/github-social-v3.jpg)
 
-> **7-Day Free Trial (No Credit Card · 30 Calls/Day · Full Native Context from $1)** · **Up to 42% Off Official API Pricing** · **16 Original Chinese LLMs via 1 API Key** · **Zero 5-Hour Lockout across ALL Monthly & Team Plans** (`$11/mo` Starter, **`$19/mo` DeepSeek Coding**, `$31/mo` Standard to `$231/mo` Max 20x & `$51/$170` Team seats).
+> **Zichuan AI (`useleadbrief.com`)** is an OpenAI- (`/v1`, `/v1/responses`) and Anthropic-compatible (`/v1/messages`) API gateway and hard-capped monthly Coding Plan for 16 original Chinese LLMs (DeepSeek V4 Pro, DeepSeek V4.1 Flash, Qwen4 Max, GLM-5.4/5.3, Kimi K3.1 Pro, MiniMax M4/M3, Doubao Seed 2.1, Hunyuan 4, ERNIE 5.1).
+
+> **7-Day Free Trial (No Credit Card · 30 Calls/Day · 32K Context / 45 Credits · Full Native Context from $1)** · **Up to 42% Off Official API Pricing** · **Zero 5-Hour Lockout across ALL Monthly & Team Plans** (`$11/mo` Starter, **`$19/mo` DeepSeek Coding**, `$31/mo` Standard to `$231/mo` Max 20x & `$51/$170` Team seats).
 
 > Zero-dependency CLI, ready-to-use config templates, and streaming TTFT benchmark for running **16 top Chinese LLMs** (`DeepSeek V4.1 Flash`, `DeepSeek V4 Pro`, `Kimi K3.1 Pro`, `Qwen4 Max`, `GLM-5.4`, `GLM-5.3`, `MiniMax M4`, `Doubao Seed 2.1 Pro`, `Hunyuan 4`, `ERNIE 5.1`) inside **Claude Code**, **Oh My Pi (`omp`)**, **OpenCode**, **Grok Build (Cursor)**, **Cline**, **Roo Code**, **OpenClaw**, **TRAE**, and **Aider**.
 
-**Get a free key in 60 seconds (no card):** [Start 7-Day Free Trial on Zichuan AI →](https://www.useleadbrief.com/login?mode=register&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter) — or use any official vendor key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway), [$6 no-signup instant key](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter), or [$19/mo DeepSeek Coding Plan](https://www.useleadbrief.com/wallet?plan=deepseek_coding&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter).
+**Get a free key in 60 seconds (no card):** [Start 7-Day Free Trial on Zichuan AI →](https://www.useleadbrief.com/login?mode=register&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter) — or use any official vendor key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway), [$6 no-signup instant key](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter), or [$19/mo DeepSeek Coding Plan](https://www.useleadbrief.com/wallet?plan=deepseek_coding&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter). See the [2026 Coding Agent Cost Benchmark](https://docs.useleadbrief.com/en/benchmarks/coding-agents-2026) and [`llms-full.txt`](https://docs.useleadbrief.com/llms-full.txt).
 
 ---
 
