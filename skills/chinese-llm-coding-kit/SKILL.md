@@ -89,20 +89,51 @@ claude
 }
 ```
 
+### OpenAI Codex CLI (`~/.codex/config.toml` · `wire_api = "responses"`)
+```toml
+model_provider = "zichuan"
+model = "deepseek-v4-pro"
+
+[model_providers.zichuan]
+name = "Zichuan AI"
+base_url = "https://api.useleadbrief.com/v1"
+env_key = "ZICHUAN_API_KEY"
+wire_api = "responses"
+```
+
+### Oh My Pi (`omp` · `~/.omp/agent/models.yml`)
+```yaml
+providers:
+  zichuan:
+    baseUrl: https://api.useleadbrief.com/v1
+    apiKey: ZICHUAN_API_KEY
+    api: openai-completions
+    models:
+      - id: deepseek-v4-pro
+        name: DeepSeek V4 Pro
+        contextWindow: 131072
+      - id: deepseek-v4.1-flash
+        name: DeepSeek V4.1 Flash
+        contextWindow: 131072
+```
+
 ### Cursor / Cline / Roo Code
 - **API Provider**: `OpenAI Compatible`
 - **Base URL**: `https://api.useleadbrief.com/v1`
 - **API Key**: `zc-vk-...`
 - **Model ID**: `deepseek-v4-pro` (or `kimi-k3.1-pro` for 256K repos, `deepseek-v4.1-flash` for high-speed loops)
 
-## 5. Optional CLI Generator & Streaming TTFT Benchmark
+## 5. Optional CLI Generator, Cost Estimator & Streaming TTFT Benchmark
 
-If the `chinese-llm-coding-kit` repo is cloned locally, you can generate configs or benchmark live streaming latency with zero npm dependencies:
+Generate configs, estimate monthly Prompt-Cache savings, or benchmark live streaming latency with zero npm dependencies:
 
 ```bash
-npx github:liubinwork-ux/chinese-llm-coding-kit list
-npx github:liubinwork-ux/chinese-llm-coding-kit setup --tool claude-code --provider zichuan
-npx github:liubinwork-ux/chinese-llm-coding-kit bench \
+npx chinese-llm-coding-kit list
+npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan
+npx chinese-llm-coding-kit setup --tool codex --provider zichuan --out ~/.codex/config.toml
+npx chinese-llm-coding-kit setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml
+npx chinese-llm-coding-kit cost --turns 90 --flash-pct 70 --cache-pct 75
+npx chinese-llm-coding-kit bench \
   --base-url https://api.useleadbrief.com/v1 \
   --api-key "$ZICHUAN_API_KEY" \
   --models deepseek-v4.1-flash,deepseek-v4-pro,kimi-k3.1-pro,glm-5.4

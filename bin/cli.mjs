@@ -3,7 +3,8 @@
  * chinese-llm-coding-kit CLI (zero external dependencies, Node 18+)
  * Commands:
  *   list [--tier flagship|fast|coding] [--json]
- *   setup --tool claude-code|opencode|cursor|cline [--provider zichuan|deepseek|moonshot|dashscope|zhipu|custom] [--base-url URL] [--model MODEL] [--fast-model MODEL] [--api-key KEY] [--out PATH]
+ *   setup --tool claude-code|codex|omp|opencode|cursor|cline [--provider zichuan|deepseek|moonshot|dashscope|zhipu|custom] [--base-url URL] [--model MODEL] [--fast-model MODEL] [--api-key KEY] [--out PATH]
+ *   cost [--turns 90] [--days 22] [--flash-pct 70] [--cache-pct 75] [--flagship deepseek-v4-pro] [--flash deepseek-v4.1-flash] [--json]
  *   bench --base-url URL --api-key KEY [--models m1,m2,...] [--prompt "..."] [--max-tokens 128] [--timeout 30000]
  */
 import fs from 'node:fs';
@@ -88,21 +89,31 @@ function parseFlags(args) {
 }
 
 function printHelp() {
-  console.log(`chinese-llm-coding-kit v1.0.2 — Zero-dependency CLI for 16 Top Chinese LLMs
+  console.log(`chinese-llm-coding-kit v1.1.0 — Zero-dependency CLI for 16 Top Chinese LLMs
 
 Usage:
   chinese-llm-kit list [--tier flagship|fast|coding] [--json]
-  chinese-llm-kit setup --tool <claude-code|omp|opencode|cursor|cline> [options]
+  chinese-llm-kit setup --tool <claude-code|codex|omp|opencode|cursor|cline> [options]
+  chinese-llm-kit cost [--turns 90] [--days 22] [--flash-pct 70] [--cache-pct 75] [--flagship deepseek-v4-pro] [--flash deepseek-v4.1-flash] [--json]
   chinese-llm-kit bench --base-url <URL> --api-key <KEY> [options]
 
 Setup options:
-  --tool <name>        Target coding tool: claude-code, omp, opencode, cursor, cline
+  --tool <name>        Target coding tool: claude-code, codex, omp, opencode, cursor, cline
   --provider <name>    Provider preset: zichuan (default), deepseek, moonshot, dashscope, zhipu, custom
   --base-url <url>     Override API base URL
   --model <id>         Primary flagship model ID (default: provider preset)
   --fast-model <id>    Fast sub-agent model ID (default: provider preset)
   --api-key <key>      API key placeholder or value (default: $PROVIDER_KEY env ref)
   --out <path>         Write generated config to file instead of stdout
+
+Cost estimator options:
+  --turns <n>          Coding agent turns per workday (default: 90)
+  --days <n>           Workdays per month (default: 22)
+  --flash-pct <n>      % of turns routed to fast model (default: 70)
+  --cache-pct <n>      Prompt cache hit rate % (default: 75)
+  --flagship <id>      Primary flagship model ID (default: deepseek-v4-pro)
+  --flash <id>         Fast sub-agent model ID (default: deepseek-v4.1-flash)
+  --json               Output machine-readable JSON
 
 Benchmark options:
   --base-url <url>     OpenAI-compatible /v1 base URL (default: env OPENAI_BASE_URL or https://api.useleadbrief.com/v1)
@@ -115,8 +126,9 @@ Benchmark options:
 Examples:
   npx chinese-llm-coding-kit list --tier flagship
   npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan
+  npx chinese-llm-coding-kit setup --tool codex --provider zichuan --out ~/.codex/config.toml
   npx chinese-llm-coding-kit setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml
-  npx chinese-llm-coding-kit setup --tool opencode --provider zichuan --out opencode.json
+  npx chinese-llm-coding-kit cost --turns 120 --flash-pct 75 --cache-pct 80
   npx chinese-llm-coding-kit bench --base-url https://api.useleadbrief.com/v1 --api-key "$ZICHUAN_API_KEY"
 
 Need a key? 7-Day Free Trial (no card, 30 calls/day · 32K ctx):
@@ -240,6 +252,25 @@ export function generateConfig({ tool, provider = 'zichuan', baseUrl, model, fas
       return JSON.stringify(cfg, null, 2) + '\n';
     }
 
+    case 'codex': {
+      return [
+        `# OpenAI Codex CLI (~/.codex/config.toml) — ${preset.name}`,
+        `# Note: modern Codex CLI requires wire_api = "responses" for custom OpenAI-compatible gateways.`,
+        `# Usage:`,
+        `#   export ${preset.envKeyName}="zc-vk-your-key"`,
+        `#   codex`,
+        `model_provider = "${provider}"`,
+        `model = "${primary}"`,
+        '',
+        `[model_providers.${provider}]`,
+        `name = "${preset.name}"`,
+        `base_url = "${openaiUrl}"`,
+        `env_key = "${preset.envKeyName}"`,
+        `wire_api = "responses"`,
+        '',
+      ].join('\n');
+    }
+
     case 'cline': {
       const cfg = {
         apiProvider: 'openai',
@@ -258,14 +289,100 @@ export function generateConfig({ tool, provider = 'zichuan', baseUrl, model, fas
     }
 
     default:
-      throw new Error(`Unknown tool "${tool}". Supported: claude-code, omp, opencode, cursor, cline`);
+      throw new Error(`Unknown tool "${tool}". Supported: claude-code, codex, omp, opencode, cursor, cline`);
   }
+}
+
+export function estimateCost({
+  turnsPerDay = 90,
+  workdays = 22,
+  flashPct = 70,
+  cachePct = 75,
+  flagshipId = 'deepseek-v4-pro',
+  flashId = 'deepseek-v4.1-flash',
+} = {}) {
+  const flagship = MODELS.find((m) => m.id === flagshipId);
+  const flash = MODELS.find((m) => m.id === flashId);
+  if (!flagship) throw new Error(`Unknown flagship model "${flagshipId}". Run "list" to inspect all 16 models.`);
+  if (!flash) throw new Error(`Unknown flash model "${flashId}". Run "list" to inspect all 16 models.`);
+
+  const turns = Math.max(1, Number(turnsPerDay) || 90) * Math.max(1, Number(workdays) || 22);
+  const fRatio = Math.min(100, Math.max(0, Number(flashPct))) / 100;
+  const cRatio = Math.min(95, Math.max(0, Number(cachePct))) / 100;
+
+  // Deterministic agent turn profile: 12K context input + 600 output tokens per turn
+  const inputPerTurn = 12000;
+  const outputPerTurn = 600;
+  const calcModelUsd = (inRate, outRate, cacheRate, nTurns) => {
+    const freshIn = (inputPerTurn * (1 - cRatio) * nTurns) / 1e6;
+    const cachedIn = (inputPerTurn * cRatio * nTurns) / 1e6;
+    const out = (outputPerTurn * nTurns) / 1e6;
+    return freshIn * inRate + cachedIn * cacheRate + out * outRate;
+  };
+
+  // Baseline: Claude Sonnet 4 list pricing ($3.00 in / $15.00 out / $0.30 cache read)
+  const baselineUsd = calcModelUsd(3.0, 15.0, 0.3, turns);
+  const flashTurns = Math.round(turns * fRatio);
+  const flagshipTurns = turns - flashTurns;
+  const splitListUsd =
+    calcModelUsd(flagship.list_in_usd_1m, flagship.list_out_usd_1m, flagship.list_cache_usd_1m, flagshipTurns) +
+    calcModelUsd(flash.list_in_usd_1m, flash.list_out_usd_1m, flash.list_cache_usd_1m, flashTurns);
+  const savingsUsd = Math.max(0, baselineUsd - splitListUsd);
+  const savingsPct = baselineUsd > 0 ? (savingsUsd / baselineUsd) * 100 : 0;
+
+  const isDeepSeekOnly = flagship.id.startsWith('deepseek-') && flash.id.startsWith('deepseek-');
+  const recommendedPlan =
+    splitListUsd <= 11
+      ? 'Starter ($11/mo · 120k credits)'
+      : isDeepSeekOnly && splitListUsd <= 26
+        ? 'DeepSeek Coding Plan ($19/mo · 220k credits, flat 24/7)'
+        : splitListUsd <= 36
+          ? 'Standard ($31/mo · 360k credits, zero 5h cap)'
+          : 'Max 10x ($117/mo · 1.4M credits, zero 5h cap)';
+
+  return {
+    monthlyTurns: turns,
+    flagshipTurns,
+    flashTurns,
+    flagshipId: flagship.id,
+    flashId: flash.id,
+    cachePct: Math.round(cRatio * 100),
+    baselineModel: 'claude-sonnet-4 ($3/$15/$0.30)',
+    baselineMonthlyUsd: Number(baselineUsd.toFixed(2)),
+    splitListMonthlyUsd: Number(splitListUsd.toFixed(2)),
+    monthlySavingsUsd: Number(savingsUsd.toFixed(2)),
+    savingsPct: Number(savingsPct.toFixed(1)),
+    recommendedPlan,
+  };
+}
+
+function cmdCost(flags) {
+  const res = estimateCost({
+    turnsPerDay: flags.turns !== undefined ? Number(flags.turns) : 90,
+    workdays: flags.days !== undefined ? Number(flags.days) : 22,
+    flashPct: flags['flash-pct'] !== undefined ? Number(flags['flash-pct']) : 70,
+    cachePct: flags['cache-pct'] !== undefined ? Number(flags['cache-pct']) : 75,
+    flagshipId: flags.flagship ? String(flags.flagship) : 'deepseek-v4-pro',
+    flashId: flags.flash ? String(flags.flash) : 'deepseek-v4.1-flash',
+  });
+  if (flags.json) {
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+  console.log(`Monthly Coding-Agent Cost Estimate (${res.monthlyTurns.toLocaleString('en-US')} turns · ${res.cachePct}% prompt-cache hit)\n`);
+  console.log('| Setup | Monthly API Estimate | Notes |');
+  console.log('| :--- | ---: | :--- |');
+  console.log(`| Baseline: ${res.baselineModel} | $${res.baselineMonthlyUsd.toFixed(2)} | Single flagship for all turns |`);
+  console.log(`| Split: \`${res.flagshipId}\` (${res.flagshipTurns}) + \`${res.flashId}\` (${res.flashTurns}) | $${res.splitListMonthlyUsd.toFixed(2)} | Official list rates · saves $${res.monthlySavingsUsd.toFixed(2)}/mo (${res.savingsPct}%) |`);
+  console.log(`\nSuggested hard-capped plan (HTTP 402 ceiling, zero 5h lockout): ${res.recommendedPlan}`);
+  console.log('Interactive calculator & config generator: https://docs.useleadbrief.com/en/calculator?utm_source=github&utm_medium=cli_cost&utm_campaign=oss_starter');
+  console.log('7-Day Free Trial (no card, 30 calls/day): https://www.useleadbrief.com/login?mode=register&lang=en&utm_source=github&utm_medium=cli_cost&utm_campaign=oss_starter');
 }
 
 function cmdSetup(flags) {
   const tool = flags.tool;
   if (!tool) {
-    console.error('Error: --tool is required (claude-code | omp | opencode | cursor | cline)');
+    console.error('Error: --tool is required (claude-code | codex | omp | opencode | cursor | cline)');
     process.exit(1);
   }
   const output = generateConfig({
@@ -435,6 +552,8 @@ if (isMain) {
     cmdList(flags);
   } else if (sub === 'setup') {
     cmdSetup(flags);
+  } else if (sub === 'cost') {
+    cmdCost(flags);
   } else if (sub === 'bench') {
     await cmdBench(flags);
   } else {

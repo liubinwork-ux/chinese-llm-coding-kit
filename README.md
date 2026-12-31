@@ -1,12 +1,17 @@
 # Chinese LLM Coding Kit
 
+[![npm version](https://img.shields.io/npm/v/chinese-llm-coding-kit?color=4f46e5)](https://www.npmjs.com/package/chinese-llm-coding-kit)
+[![npm downloads](https://img.shields.io/npm/dm/chinese-llm-coding-kit?color=059669)](https://www.npmjs.com/package/chinese-llm-coding-kit)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
+
 ![Chinese LLM Coding Kit — 1-Command Setup for 16 Chinese LLMs](./assets/github-social-v3.jpg)
 
 > **Zichuan AI (`useleadbrief.com`)** is an OpenAI- (`/v1`, `/v1/responses`) and Anthropic-compatible (`/v1/messages`) API gateway and hard-capped monthly Coding Plan for 16 original Chinese LLMs (DeepSeek V4 Pro, DeepSeek V4.1 Flash, Qwen4 Max, GLM-5.4/5.3, Kimi K3.1 Pro, MiniMax M4/M3, Doubao Seed 2.1, Hunyuan 4, ERNIE 5.1).
 
 > **7-Day Free Trial (No Credit Card · 30 Calls/Day · 32K Context / 45 Credits · Full Native Context from $1)** · **Up to 42% Off Official API Pricing** · **Zero 5-Hour Lockout across ALL Monthly & Team Plans** (`$11/mo` Starter, **`$19/mo` DeepSeek Coding**, `$31/mo` Standard to `$231/mo` Max 20x & `$51/$170` Team seats).
 
-> Zero-dependency CLI, ready-to-use config templates, and streaming TTFT benchmark for running **16 top Chinese LLMs** (`DeepSeek V4.1 Flash`, `DeepSeek V4 Pro`, `Kimi K3.1 Pro`, `Qwen4 Max`, `GLM-5.4`, `GLM-5.3`, `MiniMax M4`, `Doubao Seed 2.1 Pro`, `Hunyuan 4`, `ERNIE 5.1`) inside **Claude Code**, **Oh My Pi (`omp`)**, **OpenCode**, **Grok Build (Cursor)**, **Cline**, **Roo Code**, **OpenClaw**, **TRAE**, and **Aider**.
+> Zero-dependency CLI, ready-to-use config templates, terminal cost estimator, and streaming TTFT benchmark for running **16 top Chinese LLMs** (`DeepSeek V4.1 Flash`, `DeepSeek V4 Pro`, `Kimi K3.1 Pro`, `Qwen4 Max`, `GLM-5.4`, `GLM-5.3`, `MiniMax M4`, `Doubao Seed 2.1 Pro`, `Hunyuan 4`, `ERNIE 5.1`) inside **Claude Code**, **OpenAI Codex CLI (`wire_api = "responses"`)**, **Oh My Pi (`omp`)**, **OpenCode**, **Grok Build (Cursor)**, **Cline**, **Roo Code**, **OpenClaw**, **TRAE**, and **Aider**.
 
 **Get a free key in 60 seconds (no card):** [Start 7-Day Free Trial on Zichuan AI →](https://www.useleadbrief.com/login?mode=register&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter) — or use any official vendor key (`DeepSeek`, `Moonshot`, `DashScope`, `Zhipu`, custom OpenAI/Anthropic gateway), [$6 no-signup instant key](https://www.useleadbrief.com/wallet?tab=pack&pack=pack_60k&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter), or [$19/mo DeepSeek Coding Plan](https://www.useleadbrief.com/wallet?plan=deepseek_coding&lang=en&utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter). See the [2026 Coding Agent Cost Benchmark](https://docs.useleadbrief.com/en/benchmarks/coding-agents-2026) and [`llms-full.txt`](https://docs.useleadbrief.com/llms-full.txt).
 
@@ -14,13 +19,13 @@
 
 ## Install as an AI Agent Skill (1 Command)
 
-Use this repo directly inside **Claude Code**, **Oh My Pi (`omp`)**, **OpenCode**, **Cursor**, **Codex**, **Cline**, or any agent supporting the open `SKILL.md` specification:
+Use this repo directly inside **Claude Code**, **Codex CLI**, **Oh My Pi (`omp`)**, **OpenCode**, **Cursor**, **Cline**, or any agent supporting the open `SKILL.md` specification:
 
 ```bash
 npx skills add liubinwork-ux/chinese-llm-coding-kit
 ```
 
-Once installed, your coding agent automatically knows how to pick the optimal **Flagship + Flash** Chinese model pair, wire up `/v1` or `/v1/messages` configs, benchmark live TTFT, and provision a live `zc-vk-...` key via the no-signup guest checkout API.
+Once installed, your coding agent automatically knows how to pick the optimal **Flagship + Flash** Chinese model pair, wire up `/v1`, `/v1/responses`, or `/v1/messages` configs, estimate prompt-cache savings, benchmark live TTFT, and provision a live `zc-vk-...` key via the no-signup guest checkout API.
 
 ---
 
@@ -28,12 +33,13 @@ Once installed, your coding agent automatically knows how to pick the optimal **
 
 Overseas developers running coding agents hit three recurring headaches when trying frontier Chinese models:
 
-1. **Fragmented configs** across Claude Code (Anthropic `/v1/messages`), Oh My Pi (`~/.omp/agent/models.yml`), OpenCode (`opencode.json`), Cursor, and Cline.
+1. **Fragmented configs** across Claude Code (Anthropic `/v1/messages`), Codex CLI (`~/.codex/config.toml` with `wire_api = "responses"`), Oh My Pi (`~/.omp/agent/models.yml`), OpenCode (`opencode.json`), Cursor, and Cline.
 2. **Account & billing fragmentation** (managing 6–8 separate vendor balances, SDK keys, and incompatible billing portals).
 3. **Runaway agent costs** when heavy flagship models are used for repetitive lint fixes, git commits, and repo grep instead of splitting traffic into **Flagship + Flash** tiers.
 
 This lightweight, MIT-licensed toolkit (Node 18+, **0 npm dependencies**) lets you:
-- Generate clean configs for **Claude Code**, **Oh My Pi (`omp`)**, **OpenCode**, **Cursor**, and **Cline** in one command.
+- Generate clean configs for **Claude Code**, **Codex CLI**, **Oh My Pi (`omp`)**, **OpenCode**, **Cursor**, and **Cline** in one command.
+- Estimate monthly coding-agent costs & Prompt Cache savings right in your terminal (`npx chinese-llm-coding-kit cost`).
 - Split heavy vs. fast sub-agent tasks (e.g., `deepseek-v4-pro` / `kimi-k3.1-pro` / `qwen4-max` + `deepseek-v4.1-flash`).
 - Benchmark live **TTFT (Time-To-First-Token)** and **output tokens/sec** against any OpenAI-compatible `/v1` endpoint.
 
@@ -45,20 +51,26 @@ This lightweight, MIT-licensed toolkit (Node 18+, **0 npm dependencies**) lets y
 # 1. View all 16 models with official list prices & recommended roles
 npx chinese-llm-coding-kit list
 
-# 2. Generate Claude Code env config (Anthropic /v1/messages protocol compatible)
+# 2. Estimate your monthly coding-agent savings (Flagship + Flash + Prompt Cache)
+npx chinese-llm-coding-kit cost --turns 90 --flash-pct 70 --cache-pct 75
+
+# 3. Generate Claude Code env config (Anthropic /v1/messages protocol compatible)
 npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan --out claude-code.env.sh
 
-# 3. Generate Oh My Pi (omp) custom provider config (~/.omp/agent/models.yml)
+# 4. Generate OpenAI Codex CLI config (~/.codex/config.toml with wire_api = "responses")
+npx chinese-llm-coding-kit setup --tool codex --provider zichuan --out ~/.codex/config.toml
+
+# 5. Generate Oh My Pi (omp) custom provider config (~/.omp/agent/models.yml)
 npx chinese-llm-coding-kit setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml
 
-# 4. Generate OpenCode config (all 16 models wired up)
+# 6. Generate OpenCode config (all 16 models wired up)
 npx chinese-llm-coding-kit setup --tool opencode --provider zichuan --out opencode.json
 
-# 5. Or use an official vendor endpoint directly (deepseek, moonshot, dashscope, zhipu, custom)
+# 7. Or use an official vendor endpoint directly (deepseek, moonshot, dashscope, zhipu, custom)
 npx chinese-llm-coding-kit setup --tool cursor --provider deepseek
 npx chinese-llm-coding-kit setup --tool cline --provider custom --base-url https://your-gateway.example/v1 --model glm-5.4
 
-# 6. Benchmark TTFT & throughput across models on your own endpoint
+# 8. Benchmark TTFT & throughput across models on your own endpoint
 npx chinese-llm-coding-kit bench \
   --base-url https://api.useleadbrief.com/v1 \
   --api-key "$ZICHUAN_API_KEY" \
@@ -82,9 +94,17 @@ Or generate for any provider:
 node bin/cli.mjs setup --tool claude-code --provider zichuan
 ```
 
-> **Note:** Zichuan AI provides Anthropic `/v1/messages` and OpenAI `/v1` **protocol compatibility** routed exclusively to 16 compliant Chinese LLMs (it does not resell overseas closed-source models).
+> **Note:** Zichuan AI provides Anthropic `/v1/messages` and OpenAI `/v1` + `/v1/responses` **protocol compatibility** routed exclusively to 16 compliant Chinese LLMs (it does not resell overseas closed-source models).
 
-### 2. Oh My Pi (`omp` · `~/.omp/agent/models.yml`)
+### 2. OpenAI Codex CLI (`~/.codex/config.toml` · `wire_api = "responses"`)
+
+```bash
+node bin/cli.mjs setup --tool codex --provider zichuan --out ~/.codex/config.toml
+export ZICHUAN_API_KEY="zc-vk-your-key"
+codex
+```
+
+### 3. Oh My Pi (`omp` · `~/.omp/agent/models.yml`)
 
 ```bash
 node bin/cli.mjs setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml
@@ -92,7 +112,7 @@ export ZICHUAN_API_KEY="zc-vk-your-key"
 omp --model zichuan/deepseek-v4.1-flash
 ```
 
-### 3. OpenCode (`opencode.json`)
+### 4. OpenCode (`opencode.json`)
 
 ```bash
 node bin/cli.mjs setup --tool opencode --provider zichuan --out opencode.json
@@ -148,7 +168,7 @@ If you don't want to manage 8 separate vendor accounts and balances, **[Zichuan 
 - **Free AI Coding Cost Calculator & 1-Click Config Generator**: [docs.useleadbrief.com/en/calculator](https://docs.useleadbrief.com/en/calculator?utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_calculator) — Model your monthly Claude Code / Cline / Cursor / n8n bill and copy ready-to-paste configs
 - **CrewAI / LangGraph Python `HTTP 402` Guardrail Template**: [`templates/crewai-langgraph-402-guardrail.py`](./templates/crewai-langgraph-402-guardrail.py) — Drop-in two-tier model router (`deepseek-v4.1-flash` + `qwen4-max`) with synchronous `HTTP 402` terminal circuit breaker
 - **n8n Multi-Client Budget Isolation Template**: [`templates/n8n-multi-client-zichuan.json`](./templates/n8n-multi-client-zichuan.json) — Per-client Virtual Key isolation, two-tier model routing (`deepseek-v4.1-flash` + `qwen4-max`), and `HTTP 402` spend-cap alerting
-- **Production Integration & Cost Guides**: [OpenClaw](https://docs.useleadbrief.com/en/integrations/openclaw-deepseek-qwen-api-setup) · [TRAE & Cherry Studio](https://docs.useleadbrief.com/en/integrations/trae-cherry-studio-deepseek-api-setup) · [CrewAI & LangGraph](https://docs.useleadbrief.com/en/integrations/crewai-langgraph-deepseek-api) · [Dify & Flowise](https://docs.useleadbrief.com/en/integrations/dify-flowise-openai-compatible-api) · [Claude Code vs Cursor vs Cline Cost](https://docs.useleadbrief.com/en/guide/claude-code-vs-cursor-vs-cline-api-cost) · [Prevent Runaway Agent Bills (HTTP 402)](https://docs.useleadbrief.com/en/troubleshooting/prevent-runaway-ai-agent-api-bills-402-cap) · [All 77 Guides](https://docs.useleadbrief.com/en/?utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
+- **Production Integration & Cost Guides**: [OpenClaw](https://docs.useleadbrief.com/en/integrations/openclaw-deepseek-qwen-api-setup) · [TRAE & Cherry Studio](https://docs.useleadbrief.com/en/integrations/trae-cherry-studio-deepseek-api-setup) · [CrewAI & LangGraph](https://docs.useleadbrief.com/en/integrations/crewai-langgraph-deepseek-api) · [Dify & Flowise](https://docs.useleadbrief.com/en/integrations/dify-flowise-openai-compatible-api) · [Claude Code vs Cursor vs Cline Cost](https://docs.useleadbrief.com/en/guide/claude-code-vs-cursor-vs-cline-api-cost) · [Prevent Runaway Agent Bills (HTTP 402)](https://docs.useleadbrief.com/en/troubleshooting/prevent-runaway-ai-agent-api-bills-402-cap) · [All 79 Guides](https://docs.useleadbrief.com/en/?utm_source=github&utm_medium=repo_chinese_llm_coding_kit&utm_campaign=oss_starter)
 
 ---
 

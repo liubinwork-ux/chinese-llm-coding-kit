@@ -5,7 +5,7 @@ import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generateConfig, benchmarkModel } from '../bin/cli.mjs';
+import { generateConfig, benchmarkModel, estimateCost } from '../bin/cli.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(__dirname, '..', 'bin', 'cli.mjs');
@@ -46,11 +46,16 @@ test('CLI works when invoked via node_modules/.bin symlink and package.json incl
   }
 });
 
-test('setup generates valid configs for claude-code, opencode, cursor, and cline', () => {
+test('setup generates valid configs for claude-code, codex, omp, opencode, cursor, and cline', () => {
   const cc = generateConfig({ tool: 'claude-code', provider: 'zichuan' });
   assert.match(cc, /ANTHROPIC_BASE_URL="https:\/\/api\.useleadbrief\.com"/);
   assert.match(cc, /ANTHROPIC_MODEL="deepseek-v4-pro"/);
   assert.match(cc, /ANTHROPIC_SMALL_FAST_MODEL="deepseek-v4\.1-flash"/);
+
+  const codex = generateConfig({ tool: 'codex', provider: 'zichuan' });
+  assert.match(codex, /model_provider = "zichuan"/);
+  assert.match(codex, /base_url = "https:\/\/api\.useleadbrief\.com\/v1"/);
+  assert.match(codex, /wire_api = "responses"/);
 
   const oc = JSON.parse(generateConfig({ tool: 'opencode', provider: 'zichuan' }));
   assert.equal(oc.provider.zichuan.options.baseURL, 'https://api.useleadbrief.com/v1');
@@ -68,6 +73,19 @@ test('setup generates valid configs for claude-code, opencode, cursor, and cline
   assert.match(omp, /apiKey: ZICHUAN_API_KEY/);
   assert.match(omp, /api: openai-completions/);
   assert.match(omp, /- id: deepseek-v4\.1-flash/);
+});
+
+test('cost estimator computes positive savings and supports CLI --json output', () => {
+  const est = estimateCost({ turnsPerDay: 90, workdays: 22, flashPct: 70, cachePct: 75 });
+  assert.equal(est.monthlyTurns, 1980);
+  assert.ok(est.baselineMonthlyUsd > est.splitListMonthlyUsd);
+  assert.ok(est.savingsPct > 50);
+
+  const cliOut = execFileSync(process.execPath, [CLI, 'cost', '--turns', '300', '--json'], { encoding: 'utf8' });
+  const parsed = JSON.parse(cliOut);
+  assert.equal(parsed.monthlyTurns, 6600);
+  assert.equal(parsed.flagshipId, 'deepseek-v4-pro');
+  assert.ok(parsed.recommendedPlan.includes('DeepSeek Coding Plan'));
 });
 
 test('benchmarkModel parses streaming SSE and computes TTFT and tokens/s', async () => {
