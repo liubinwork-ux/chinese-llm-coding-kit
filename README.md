@@ -1,5 +1,6 @@
 # Chinese LLM Coding Kit
 
+[![CI](https://github.com/liubinwork-ux/chinese-llm-coding-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/liubinwork-ux/chinese-llm-coding-kit/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/chinese-llm-coding-kit?color=4f46e5)](https://www.npmjs.com/package/chinese-llm-coding-kit)
 [![npm downloads](https://img.shields.io/npm/dm/chinese-llm-coding-kit?color=059669)](https://www.npmjs.com/package/chinese-llm-coding-kit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -177,6 +178,8 @@ If you don't want to manage 8 separate vendor accounts and balances, **[Zichuan 
 ```bash
 npm test
 ```
+
+More copy-paste 1-liner setups live in [`examples/README.md`](./examples/README.md). Release history is tracked in [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## License
 
