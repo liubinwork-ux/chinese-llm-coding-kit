@@ -1,0 +1,13 @@
+{
+  "name": "chinese-llm-coding-kit",
+  "version": "1.1.0",
+  "description": "Zero-dependency MIT CLI, Agent Skill, and TTFT benchmarker for 16 Chinese frontier LLMs (DeepSeek V4, Qwen4 Max, GLM-5.4, Kimi K3.1) across Claude Code, Codex CLI, Grok Build, OpenCode, Oh My Pi, and Cline.",
+  "author": {
+    "name": "Zichuan AI",
+    "url": "https://www.useleadbrief.com/?lang=en"
+  },
+  "homepage": "https://docs.useleadbrief.com/en/calculator",
+  "repository": "https://github.com/liubinwork-ux/chinese-llm-coding-kit",
+  "license": "MIT",
+  "skills": "./skills/"
+}
