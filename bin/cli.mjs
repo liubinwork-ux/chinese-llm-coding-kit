@@ -3,11 +3,14 @@
  * chinese-llm-coding-kit CLI (zero external dependencies, Node 18+)
  * Commands:
  *   list [--tier flagship|fast|coding] [--json]
+ *   audit [--cwd PATH] [--json]
+ *   doctor [--base-url URL] [--anthropic-base-url URL] [--api-key KEY] [--model MODEL] [--timeout 15000] [--json]
  *   setup --tool claude-code|codex|omp|opencode|cursor|cline [--provider zichuan|deepseek|moonshot|dashscope|zhipu|custom] [--base-url URL] [--model MODEL] [--fast-model MODEL] [--api-key KEY] [--out PATH]
  *   cost [--turns 90] [--days 22] [--flash-pct 70] [--cache-pct 75] [--flagship deepseek-v4-pro] [--flash deepseek-v4.1-flash] [--json]
- *   bench --base-url URL --api-key KEY [--models m1,m2,...] [--prompt "..."] [--max-tokens 128] [--timeout 30000]
+ *   bench --base-url URL --api-key KEY [--models m1,m2,...] [--prompt "..."] [--max-tokens 128] [--timeout 30000] [--markdown|--json]
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -89,13 +92,27 @@ function parseFlags(args) {
 }
 
 function printHelp() {
-  console.log(`chinese-llm-coding-kit v1.1.0 — Zero-dependency CLI for 16 Top Chinese LLMs
+  console.log(`chinese-llm-coding-kit v1.2.0 — Zero-dependency CLI for 16 Top Chinese LLMs
 
 Usage:
   chinese-llm-kit list [--tier flagship|fast|coding] [--json]
+  chinese-llm-kit audit [--cwd PATH] [--json]
+  chinese-llm-kit doctor [--base-url URL] [--anthropic-base-url URL] [--api-key KEY] [--model MODEL] [--json]
   chinese-llm-kit setup --tool <claude-code|codex|omp|opencode|cursor|cline> [options]
   chinese-llm-kit cost [--turns 90] [--days 22] [--flash-pct 70] [--cache-pct 75] [--flagship deepseek-v4-pro] [--flash deepseek-v4.1-flash] [--json]
-  chinese-llm-kit bench --base-url <URL> --api-key <KEY> [options]
+  chinese-llm-kit bench --base-url <URL> --api-key <KEY> [--markdown|--json] [options]
+
+Audit options (100% offline, no API key required):
+  --cwd <path>         Project directory to inspect for CLAUDE.md / AGENTS.md / opencode.json (default: cwd)
+  --json               Output machine-readable JSON
+
+Doctor options (verify OpenAI/Anthropic gateway compatibility):
+  --base-url <url>           OpenAI-compatible /v1 base URL (default: env OPENAI_BASE_URL or https://api.useleadbrief.com/v1)
+  --anthropic-base-url <url> Anthropic /v1/messages base URL (default: --base-url without trailing /v1)
+  --api-key <key>            API key (default: env OPENAI_API_KEY / ANTHROPIC_AUTH_TOKEN / ZICHUAN_API_KEY)
+  --model <id>               Model ID for streaming checks (default: deepseek-v4.1-flash)
+  --timeout <ms>             Per-check timeout in ms (default: 15000)
+  --json                     Output machine-readable JSON
 
 Setup options:
   --tool <name>        Target coding tool: claude-code, codex, omp, opencode, cursor, cline
@@ -122,17 +139,18 @@ Benchmark options:
   --prompt <text>      Custom coding prompt
   --max-tokens <n>     Max output tokens per run (default: 128)
   --timeout <ms>       Per-request timeout in ms (default: 30000)
+  --markdown, --share  Output a shareable Markdown benchmark card (host only, never prints API keys)
+  --json               Output machine-readable JSON
 
 Examples:
+  npx chinese-llm-coding-kit audit
+  npx chinese-llm-coding-kit doctor --base-url https://api.deepseek.com/v1 --api-key "$DEEPSEEK_API_KEY"
   npx chinese-llm-coding-kit list --tier flagship
   npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan
   npx chinese-llm-coding-kit setup --tool codex --provider zichuan --out ~/.codex/config.toml
   npx chinese-llm-coding-kit setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml
   npx chinese-llm-coding-kit cost --turns 120 --flash-pct 75 --cache-pct 80
-  npx chinese-llm-coding-kit bench --base-url https://api.useleadbrief.com/v1 --api-key "$ZICHUAN_API_KEY"
-
-Need a key? 7-Day Free Trial (no card, 30 calls/day · 32K ctx):
-  https://www.useleadbrief.com/login?mode=register&lang=en&utm_source=github&utm_medium=cli_help&utm_campaign=oss_starter
+  npx chinese-llm-coding-kit bench --base-url https://api.useleadbrief.com/v1 --api-key "$ZICHUAN_API_KEY" --markdown
 `);
 }
 
@@ -403,6 +421,14 @@ function cmdSetup(flags) {
   }
 }
 
+function safeHost(rawUrl) {
+  try {
+    return new URL(rawUrl).host;
+  } catch {
+    return String(rawUrl || '').replace(/https?:\/\//i, '').split('/')[0] || 'unknown';
+  }
+}
+
 export async function benchmarkModel({ baseUrl, apiKey, model, prompt, maxTokens = 128, timeoutMs = 30000 }) {
   const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
   const controller = new AbortController();
@@ -431,12 +457,15 @@ export async function benchmarkModel({ baseUrl, apiKey, model, prompt, maxTokens
       signal: controller.signal,
     });
 
+    const retryAfter = res.headers.get('retry-after') || null;
     if (!res.ok) {
       const errBody = (await res.text()).slice(0, 160).replace(/\s+/g, ' ');
       return {
         model,
         ok: false,
         status: res.status,
+        retryAfter,
+        hardCap402: res.status === 402 && !retryAfter,
         error: errBody || `HTTP ${res.status}`,
       };
     }
@@ -475,6 +504,11 @@ export async function benchmarkModel({ baseUrl, apiKey, model, prompt, maxTokens
     }
 
     const totalMs = Math.round(performance.now() - startedAt);
+    const promptTokens = usage?.prompt_tokens ?? null;
+    const cachedTokens =
+      usage?.prompt_tokens_details?.cached_tokens ??
+      usage?.prompt_cache_hit_tokens ??
+      null;
     const completionTokens = usage?.completion_tokens ?? Math.max(chunks, Math.ceil(outputText.length / 4));
     const genSec = Math.max((totalMs - (ttftMs ?? 0)) / 1000, 0.05);
     const tps = Number((completionTokens / genSec).toFixed(1));
@@ -485,19 +519,60 @@ export async function benchmarkModel({ baseUrl, apiKey, model, prompt, maxTokens
       status: 200,
       ttftMs: ttftMs ?? totalMs,
       totalMs,
+      promptTokens,
+      cachedTokens,
       completionTokens,
       tps,
+      hasUsage: usage !== null,
+      retryAfter,
+      hardCap402: false,
     };
   } catch (err) {
     return {
       model,
       ok: false,
       status: 0,
+      retryAfter: null,
+      hardCap402: false,
       error: err?.name === 'AbortError' ? `Timeout (${timeoutMs}ms)` : String(err?.message || err),
     };
   } finally {
     clearTimeout(timer);
   }
+}
+
+function formatBenchMarkdown({ host, dateUtc, maxTokens, modelsCsv, results }) {
+  const lines = [
+    `### Chinese LLM Benchmark Card (${dateUtc})`,
+    '',
+    `- **Endpoint host**: \`${host}\``,
+    `- **Max output tokens**: \`${maxTokens}\``,
+    `- **Reproduce**: \`npx chinese-llm-coding-kit bench --base-url https://${host}/v1 --models ${modelsCsv} --markdown\``,
+    '',
+    '| Model | Status | TTFT | Total | Output | Speed | Prompt / Cache |',
+    '| :--- | :--- | ---: | ---: | ---: | ---: | ---: |',
+  ];
+  for (const r of results) {
+    if (r.ok) {
+      const cacheInfo =
+        r.promptTokens !== null
+          ? `${r.promptTokens} / ${r.cachedTokens ?? 0}`
+          : r.hasUsage
+            ? 'reported'
+            : 'missing usage';
+      lines.push(
+        `| \`${r.model}\` | OK (200) | ${r.ttftMs} ms | ${r.totalMs} ms | ${r.completionTokens} | ${r.tps} tok/s | ${cacheInfo} |`,
+      );
+    } else {
+      const label = r.hardCap402
+        ? 'HARD CAP (402, no Retry-After)'
+        : `ERR (${r.status}${r.retryAfter ? `, Retry-After: ${r.retryAfter}` : ''})`;
+      lines.push(`| \`${r.model}\` | ${label} | - | - | - | - | ${r.error} |`);
+    }
+  }
+  lines.push('');
+  lines.push('> Measured directly from local client via `chinese-llm-coding-kit` (API keys never printed).');
+  return lines.join('\n');
 }
 
 async function cmdBench(flags) {
@@ -516,22 +591,495 @@ async function cmdBench(flags) {
   );
   const maxTokens = Number(flags['max-tokens'] || 128);
   const timeoutMs = Number(flags.timeout || 30000);
+  const host = safeHost(baseUrl);
+  const dateUtc = new Date().toISOString().slice(0, 10);
 
-  console.log(`Benchmarking ${models.length} model(s) against ${baseUrl} (max_tokens=${maxTokens})...\n`);
   const results = [];
   for (const model of models) {
     const r = await benchmarkModel({ baseUrl, apiKey, model, prompt, maxTokens, timeoutMs });
     results.push(r);
   }
 
-  console.log('| Model | Status | TTFT | Total | Output Tokens | Speed |');
-  console.log('| :--- | :--- | ---: | ---: | ---: | ---: |');
+  if (flags.json) {
+    console.log(JSON.stringify({ host, dateUtc, maxTokens, results }, null, 2));
+    return;
+  }
+
+  if (flags.markdown || flags.share) {
+    console.log(formatBenchMarkdown({ host, dateUtc, maxTokens, modelsCsv: models.join(','), results }));
+    return;
+  }
+
+  console.log(`Benchmarking ${models.length} model(s) against ${host} (max_tokens=${maxTokens})...\n`);
+  console.log('| Model | Status | TTFT | Total | Output Tokens | Speed | Cache |');
+  console.log('| :--- | :--- | ---: | ---: | ---: | ---: | ---: |');
   for (const r of results) {
     if (r.ok) {
-      console.log(`| \`${r.model}\` | OK (200) | ${r.ttftMs} ms | ${r.totalMs} ms | ${r.completionTokens} | ${r.tps} tok/s |`);
+      const cache = r.cachedTokens !== null ? `${r.cachedTokens}` : '-';
+      console.log(`| \`${r.model}\` | OK (200) | ${r.ttftMs} ms | ${r.totalMs} ms | ${r.completionTokens} | ${r.tps} tok/s | ${cache} |`);
     } else {
-      console.log(`| \`${r.model}\` | ERR (${r.status}) | - | - | - | ${r.error} |`);
+      const label = r.hardCap402 ? '402 Hard Cap' : `ERR (${r.status})`;
+      console.log(`| \`${r.model}\` | ${label} | - | - | - | ${r.error} | - |`);
     }
+  }
+}
+
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function classifyErrorSemantics(status, retryAfter, bodyText) {
+  let errorCode = null;
+  try {
+    const parsed = JSON.parse(bodyText);
+    errorCode = parsed?.error?.code || parsed?.error?.type || parsed?.code || null;
+  } catch {
+    errorCode = null;
+  }
+  if (status === 402 && !retryAfter) {
+    return {
+      status: 'pass',
+      detail: `HTTP 402 without Retry-After (fail-fast hard cap${errorCode ? `, code=${errorCode}` : ''})`,
+    };
+  }
+  if (status === 402 && retryAfter) {
+    return {
+      status: 'warn',
+      detail: `HTTP 402 returned Retry-After: ${retryAfter} (coding agents may retry a hard budget cap)`,
+    };
+  }
+  if (status === 429) {
+    return {
+      status: retryAfter ? 'pass' : 'warn',
+      detail: retryAfter
+        ? `HTTP 429 with Retry-After: ${retryAfter}${errorCode ? ` (code=${errorCode})` : ''}`
+        : `HTTP 429 without Retry-After${errorCode ? ` (code=${errorCode})` : ''}`,
+    };
+  }
+  return {
+    status: 'warn',
+    detail: `HTTP ${status}${retryAfter ? ` (Retry-After: ${retryAfter})` : ''}${errorCode ? ` code=${errorCode}` : ''}`,
+  };
+}
+
+export async function runDoctor({
+  baseUrl,
+  anthropicBaseUrl,
+  apiKey,
+  model = 'deepseek-v4.1-flash',
+  timeoutMs = 15000,
+}) {
+  const openaiBase = String(baseUrl || PROVIDERS.zichuan.openaiBaseUrl).replace(/\/+$/, '');
+  const anthBase = String(anthropicBaseUrl || openaiBase.replace(/\/v1\/?$/, '')).replace(/\/+$/, '');
+  const host = safeHost(openaiBase);
+  const checks = [];
+  const observedErrors = [];
+
+  // 1. GET /models
+  {
+    const t0 = performance.now();
+    try {
+      const res = await fetchWithTimeout(
+        `${openaiBase}/models`,
+        { headers: { Authorization: `Bearer ${apiKey}` } },
+        timeoutMs,
+      );
+      const latencyMs = Math.round(performance.now() - t0);
+      const retryAfter = res.headers.get('retry-after') || null;
+      const body = await res.text();
+      if (res.ok) {
+        let modelCount = null;
+        try {
+          const parsed = JSON.parse(body);
+          modelCount = Array.isArray(parsed?.data) ? parsed.data.length : null;
+        } catch {
+          modelCount = null;
+        }
+        checks.push({
+          id: 'models_endpoint',
+          status: 'pass',
+          httpStatus: res.status,
+          latencyMs,
+          detail: modelCount !== null ? `HTTP 200 (${modelCount} models listed)` : 'HTTP 200',
+        });
+      } else {
+        observedErrors.push({ check: 'models_endpoint', status: res.status, retryAfter, body });
+        checks.push({
+          id: 'models_endpoint',
+          status: 'fail',
+          httpStatus: res.status,
+          latencyMs,
+          detail: `HTTP ${res.status}: ${body.slice(0, 120).replace(/\s+/g, ' ')}`,
+        });
+      }
+    } catch (err) {
+      checks.push({
+        id: 'models_endpoint',
+        status: 'fail',
+        httpStatus: 0,
+        latencyMs: Math.round(performance.now() - t0),
+        detail: err?.name === 'AbortError' ? `Timeout (${timeoutMs}ms)` : String(err?.message || err),
+      });
+    }
+  }
+
+  // 2. OpenAI streaming SSE + include_usage check
+  {
+    const t0 = performance.now();
+    try {
+      const res = await fetchWithTimeout(
+        `${openaiBase}/chat/completions`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            stream: true,
+            stream_options: { include_usage: true },
+            max_tokens: 16,
+            temperature: 0,
+            messages: [{ role: 'user', content: 'Reply OK' }],
+          }),
+        },
+        timeoutMs,
+      );
+      const latencyMs = Math.round(performance.now() - t0);
+      const retryAfter = res.headers.get('retry-after') || null;
+      if (!res.ok) {
+        const body = await res.text();
+        observedErrors.push({ check: 'openai_stream_usage', status: res.status, retryAfter, body });
+        checks.push({
+          id: 'openai_stream_usage',
+          status: 'fail',
+          httpStatus: res.status,
+          latencyMs,
+          detail: `HTTP ${res.status}: ${body.slice(0, 120).replace(/\s+/g, ' ')}`,
+        });
+      } else {
+        const raw = await res.text();
+        const hasDone = raw.includes('data:');
+        let sawUsage = false;
+        let sawCacheField = false;
+        for (const line of raw.split('\n')) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const payload = trimmed.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(payload);
+            if (parsed.usage) {
+              sawUsage = true;
+              if (
+                parsed.usage.prompt_tokens_details?.cached_tokens !== undefined ||
+                parsed.usage.prompt_cache_hit_tokens !== undefined
+              ) {
+                sawCacheField = true;
+              }
+            }
+          } catch {
+            // ignore non-JSON chunk
+          }
+        }
+        if (hasDone && sawUsage) {
+          checks.push({
+            id: 'openai_stream_usage',
+            status: 'pass',
+            httpStatus: 200,
+            latencyMs,
+            detail: `SSE usage chunk present${sawCacheField ? ' (includes cached_tokens)' : ''}`,
+          });
+        } else if (hasDone) {
+          checks.push({
+            id: 'openai_stream_usage',
+            status: 'warn',
+            httpStatus: 200,
+            latencyMs,
+            detail: 'SSE streamed, but final usage chunk missing — gateways omitting usage risk blind max_tokens billing',
+          });
+        } else {
+          checks.push({
+            id: 'openai_stream_usage',
+            status: 'fail',
+            httpStatus: 200,
+            latencyMs,
+            detail: 'HTTP 200 returned without SSE data frames',
+          });
+        }
+      }
+    } catch (err) {
+      checks.push({
+        id: 'openai_stream_usage',
+        status: 'fail',
+        httpStatus: 0,
+        latencyMs: Math.round(performance.now() - t0),
+        detail: err?.name === 'AbortError' ? `Timeout (${timeoutMs}ms)` : String(err?.message || err),
+      });
+    }
+  }
+
+  // 3. Anthropic native /v1/messages SSE check (Claude Code compatibility)
+  {
+    const t0 = performance.now();
+    try {
+      const res = await fetchWithTimeout(
+        `${anthBase}/v1/messages`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'anthropic-version': '2023-06-01',
+            'x-api-key': apiKey,
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            stream: true,
+            max_tokens: 16,
+            messages: [{ role: 'user', content: 'Reply OK' }],
+          }),
+        },
+        timeoutMs,
+      );
+      const latencyMs = Math.round(performance.now() - t0);
+      const retryAfter = res.headers.get('retry-after') || null;
+      if (!res.ok) {
+        const body = await res.text();
+        observedErrors.push({ check: 'anthropic_messages', status: res.status, retryAfter, body });
+        checks.push({
+          id: 'anthropic_messages',
+          status: 'fail',
+          httpStatus: res.status,
+          latencyMs,
+          detail: `HTTP ${res.status}: ${body.slice(0, 120).replace(/\s+/g, ' ')}`,
+        });
+      } else {
+        const raw = await res.text();
+        const isAnthropicSse = raw.includes('message_start') || raw.includes('content_block_delta') || raw.includes('data:');
+        checks.push({
+          id: 'anthropic_messages',
+          status: isAnthropicSse ? 'pass' : 'warn',
+          httpStatus: 200,
+          latencyMs,
+          detail: isAnthropicSse
+            ? 'Native Anthropic /v1/messages SSE ready (no local proxy needed for Claude Code)'
+            : 'HTTP 200 returned without recognizable Anthropic SSE events',
+        });
+      }
+    } catch (err) {
+      checks.push({
+        id: 'anthropic_messages',
+        status: 'fail',
+        httpStatus: 0,
+        latencyMs: Math.round(performance.now() - t0),
+        detail: err?.name === 'AbortError' ? `Timeout (${timeoutMs}ms)` : String(err?.message || err),
+      });
+    }
+  }
+
+  // 4. Error semantics (402 vs 429 + Retry-After)
+  if (observedErrors.length > 0) {
+    const sample = observedErrors[0];
+    const classified = classifyErrorSemantics(sample.status, sample.retryAfter, sample.body);
+    checks.push({
+      id: 'error_semantics',
+      status: classified.status,
+      httpStatus: sample.status,
+      latencyMs: 0,
+      detail: `${sample.check}: ${classified.detail}`,
+    });
+  } else {
+    checks.push({
+      id: 'error_semantics',
+      status: 'pass',
+      httpStatus: 200,
+      latencyMs: 0,
+      detail: 'No 402/429 errors observed during probe (recommended: hard budget caps return HTTP 402 without Retry-After)',
+    });
+  }
+
+  return {
+    host,
+    model,
+    ok: checks.every((c) => c.status !== 'fail'),
+    checks,
+  };
+}
+
+async function cmdDoctor(flags) {
+  const baseUrl = String(flags['base-url'] || process.env.OPENAI_BASE_URL || PROVIDERS.zichuan.openaiBaseUrl);
+  const anthropicBaseUrl = flags['anthropic-base-url'] ? String(flags['anthropic-base-url']) : undefined;
+  const apiKey = String(
+    flags['api-key'] ||
+      process.env.OPENAI_API_KEY ||
+      process.env.ANTHROPIC_AUTH_TOKEN ||
+      process.env.ZICHUAN_API_KEY ||
+      '',
+  );
+  if (!apiKey) {
+    console.error('Error: --api-key (or OPENAI_API_KEY / ANTHROPIC_AUTH_TOKEN / ZICHUAN_API_KEY) is required for doctor.');
+    process.exit(1);
+  }
+  const model = String(flags.model || 'deepseek-v4.1-flash');
+  const timeoutMs = Number(flags.timeout || 15000);
+
+  const report = await runDoctor({ baseUrl, anthropicBaseUrl, apiKey, model, timeoutMs });
+  if (flags.json) {
+    console.log(JSON.stringify(report, null, 2));
+    return;
+  }
+
+  console.log(`Gateway Compatibility Doctor — ${report.host} (model=${report.model})\n`);
+  console.log('| Check | Status | HTTP | Latency | Detail |');
+  console.log('| :--- | :--- | ---: | ---: | :--- |');
+  for (const c of report.checks) {
+    console.log(`| \`${c.id}\` | ${c.status.toUpperCase()} | ${c.httpStatus || '-'} | ${c.latencyMs ? `${c.latencyMs} ms` : '-'} | ${c.detail} |`);
+  }
+  if (!report.ok) process.exitCode = 1;
+}
+
+export function runAudit({ cwd = process.cwd(), homeDir = os.homedir(), env = process.env } = {}) {
+  const findings = [];
+  const inspected = [];
+
+  // 1. Inspect CLAUDE.md and AGENTS.md token overhead
+  for (const filename of ['CLAUDE.md', 'AGENTS.md']) {
+    const filePath = path.join(cwd, filename);
+    if (!fs.existsSync(filePath)) continue;
+    try {
+      const content = fs.readFileSync(filePath, 'utf8');
+      const estTokens = Math.ceil(content.length / 4);
+      inspected.push({ file: filename, chars: content.length, estTokens });
+      if (estTokens > 4000) {
+        findings.push({
+          severity: 'warn',
+          id: `context_bloat_${filename.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
+          summary: `${filename} is ~${estTokens.toLocaleString('en-US')} tokens (${content.length.toLocaleString('en-US')} chars) — above the 4,000-token threshold.`,
+          recommendation: `Split deep reference docs out of ${filename} into linked files so coding agents do not pay for unused context on every turn.`,
+        });
+      }
+    } catch {
+      // skip unreadable files
+    }
+  }
+
+  // 2. Inspect ~/.codex/config.toml for wire_api = "responses"
+  const codexPath = path.join(homeDir, '.codex', 'config.toml');
+  if (fs.existsSync(codexPath)) {
+    try {
+      const codexRaw = fs.readFileSync(codexPath, 'utf8');
+      inspected.push({ file: '~/.codex/config.toml', present: true });
+      const hasCustomProvider = /\[model_providers\./.test(codexRaw);
+      const hasResponsesWire = /wire_api\s*=\s*["']responses["']/.test(codexRaw);
+      if (hasCustomProvider && !hasResponsesWire) {
+        findings.push({
+          severity: 'warn',
+          id: 'codex_missing_wire_api_responses',
+          summary: '~/.codex/config.toml defines a custom provider without wire_api = "responses".',
+          recommendation: 'Add `wire_api = "responses"` under your [model_providers.*] section or regenerate with `setup --tool codex`.',
+        });
+      }
+    } catch {
+      // skip unreadable config
+    }
+  }
+
+  // 3. Inspect ~/.omp/agent/models.yml
+  const ompPath = path.join(homeDir, '.omp', 'agent', 'models.yml');
+  if (fs.existsSync(ompPath)) {
+    inspected.push({ file: '~/.omp/agent/models.yml', present: true });
+  }
+
+  // 4. Inspect opencode.json in cwd or ~/.config/opencode/opencode.json
+  for (const [label, ocPath] of [
+    ['opencode.json', path.join(cwd, 'opencode.json')],
+    ['~/.config/opencode/opencode.json', path.join(homeDir, '.config', 'opencode', 'opencode.json')],
+  ]) {
+    if (!fs.existsSync(ocPath)) continue;
+    try {
+      const raw = JSON.parse(fs.readFileSync(ocPath, 'utf8'));
+      inspected.push({ file: label, present: true });
+      if (raw?.model && !raw?.small_model) {
+        findings.push({
+          severity: 'warn',
+          id: 'opencode_missing_small_model',
+          summary: `${label} sets "model" without a fast "small_model" tier.`,
+          recommendation: 'Set "small_model" to a Flash-tier model (e.g. deepseek-v4.1-flash) to avoid paying flagship rates for titles, grep, and quick edits.',
+        });
+      }
+    } catch {
+      findings.push({
+        severity: 'warn',
+        id: 'opencode_invalid_json',
+        summary: `${label} could not be parsed as valid JSON.`,
+        recommendation: 'Fix JSON syntax or regenerate with `setup --tool opencode`.',
+      });
+    }
+  }
+
+  // 5. Inspect Claude Code dual-tier routing env vars
+  if (env.ANTHROPIC_BASE_URL && !env.ANTHROPIC_SMALL_FAST_MODEL) {
+    findings.push({
+      severity: 'warn',
+      id: 'claude_code_missing_fast_model',
+      summary: 'ANTHROPIC_BASE_URL is set without ANTHROPIC_SMALL_FAST_MODEL.',
+      recommendation: 'Export ANTHROPIC_SMALL_FAST_MODEL (e.g. deepseek-v4.1-flash) so sub-agent/title/compact calls stay off flagship pricing.',
+    });
+  }
+
+  const totalPromptOverheadTokens = inspected
+    .filter((i) => typeof i.estTokens === 'number')
+    .reduce((sum, i) => sum + i.estTokens, 0);
+
+  return {
+    cwd,
+    totalPromptOverheadTokens,
+    inspected,
+    findings,
+    clean: findings.length === 0,
+  };
+}
+
+function cmdAudit(flags) {
+  const cwd = flags.cwd ? path.resolve(String(flags.cwd)) : process.cwd();
+  const report = runAudit({ cwd });
+  if (flags.json) {
+    console.log(JSON.stringify(report, null, 2));
+    return;
+  }
+
+  console.log(`Offline Coding-Agent Audit — ${report.cwd}\n`);
+  if (report.inspected.length > 0) {
+    console.log('Inspected files:');
+    for (const item of report.inspected) {
+      if (typeof item.estTokens === 'number') {
+        console.log(`  - ${item.file}: ~${item.estTokens.toLocaleString('en-US')} tokens (${item.chars.toLocaleString('en-US')} chars)`);
+      } else {
+        console.log(`  - ${item.file}: detected`);
+      }
+    }
+    console.log('');
+  } else {
+    console.log('No CLAUDE.md, AGENTS.md, Codex, Oh My Pi, or OpenCode configs detected in this scope.\n');
+  }
+
+  if (report.clean) {
+    console.log('Result: CLEAN — no token-overhead or routing pitfalls detected.');
+    return;
+  }
+
+  console.log(`Findings (${report.findings.length}):`);
+  for (const f of report.findings) {
+    console.log(`  [${f.severity.toUpperCase()}] ${f.summary}`);
+    console.log(`         Fix: ${f.recommendation}`);
   }
 }
 
@@ -550,6 +1098,10 @@ if (isMain) {
     printHelp();
   } else if (sub === 'list') {
     cmdList(flags);
+  } else if (sub === 'audit') {
+    cmdAudit(flags);
+  } else if (sub === 'doctor') {
+    await cmdDoctor(flags);
   } else if (sub === 'setup') {
     cmdSetup(flags);
   } else if (sub === 'cost') {

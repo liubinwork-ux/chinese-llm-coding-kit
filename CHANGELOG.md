@@ -2,6 +2,16 @@
 
 All notable changes to `chinese-llm-coding-kit` are documented in this file.
 
+## [1.2.0] - 2027-01-02
+
+### Added
+- `audit` offline command (`runAudit`) to inspect `CLAUDE.md` / `AGENTS.md` per-turn token overhead (>4,000 tokens warning), `~/.codex/config.toml` missing `wire_api = "responses"`, `~/.omp/agent/models.yml`, `opencode.json`, and `ANTHROPIC_SMALL_FAST_MODEL` dual-tier routing gaps — zero API key required.
+- `doctor` compatibility probe (`runDoctor`) running 4 checks against any OpenAI/Anthropic-compatible endpoint: `/v1/models`, streaming SSE `usage` chunk emission (`stream_options.include_usage`), native Anthropic `/v1/messages` SSE support, and error semantics (`HTTP 402` vs `429` + `Retry-After`).
+- `bench --markdown` (alias `--share`) and `--json` flags producing shareable benchmark cards (host only, never printing API keys), capturing `promptTokens`, `cachedTokens`, `retryAfter`, and `hardCap402`.
+
+### Changed
+- Refactored `README.md` into a concise, developer-first Show HN layout leading with CLI capabilities before optional hosted gateway disclosure.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added
