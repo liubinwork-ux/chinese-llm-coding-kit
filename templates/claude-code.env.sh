@@ -1,7 +1,7 @@
 # Claude Code environment template (Anthropic /v1/messages compatible)
 # Works with any Anthropic-compatible gateway for 16 Chinese LLMs (up to 42% off via Zichuan AI).
 # Usage:
-#   export ZICHUAN_API_KEY="zc-vk-your-key"
+#   export ZICHUAN_API_KEY="$ZICHUAN_API_KEY"
 #   source templates/claude-code.env.sh
 #   claude
 

@@ -58,7 +58,7 @@ Always split heavy reasoning from high-frequency sub-agent loops (linting, file 
 ### Claude Code (Tiered Flagship + Flash)
 ```bash
 export ANTHROPIC_BASE_URL="https://api.useleadbrief.com"
-export ANTHROPIC_AUTH_TOKEN="zc-vk-your-key"
+export ANTHROPIC_AUTH_TOKEN="$ZICHUAN_API_KEY"
 export ANTHROPIC_MODEL="deepseek-v4-pro"
 export ANTHROPIC_SMALL_FAST_MODEL="deepseek-v4.1-flash"
 claude

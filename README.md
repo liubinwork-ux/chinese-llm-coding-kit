@@ -18,6 +18,12 @@
 
 ---
 
+![Cut Claude Code Bills With 2 Env Vars](assets/claude-code-2-env-vars.png)
+
+![2027 4-Tier Chinese LLM Routing Map](assets/routing-map-2027.png)
+
+**Companion MCP Server (`npx -y chinese-llm-coding-mcp`):** [`liubinwork-ux/chinese-llm-coding-mcp`](https://github.com/liubinwork-ux/chinese-llm-coding-mcp) · Listed on [mcpservers.org](https://mcpservers.org/servers/liubinwork-ux/chinese-llm-coding-mcp), [Glama](https://glama.ai/mcp/servers/liubinwork-ux/chinese-llm-coding-mcp), and [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-liubinwork-ux-chinese-llm-coding-mcp-d459a947).
+
 ## Install as an AI Agent Skill (1 Command)
 
 Use this repo directly inside **Claude Code**, **Codex CLI**, **Oh My Pi (`omp`)**, **OpenCode**, **Cursor**, **Cline**, or any agent supporting the open `SKILL.md` specification:
@@ -85,7 +91,7 @@ npx chinese-llm-coding-kit bench \
 ### 1. Claude Code (Anthropic `/v1/messages` Compatible)
 
 ```bash
-export ZICHUAN_API_KEY="zc-vk-your-key"
+export ZICHUAN_API_KEY="$ZICHUAN_API_KEY"
 source templates/claude-code.env.sh
 claude
 ```
@@ -101,7 +107,7 @@ node bin/cli.mjs setup --tool claude-code --provider zichuan
 
 ```bash
 node bin/cli.mjs setup --tool codex --provider zichuan --out ~/.codex/config.toml
-export ZICHUAN_API_KEY="zc-vk-your-key"
+export ZICHUAN_API_KEY="$ZICHUAN_API_KEY"
 codex
 ```
 
@@ -109,7 +115,7 @@ codex
 
 ```bash
 node bin/cli.mjs setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml
-export ZICHUAN_API_KEY="zc-vk-your-key"
+export ZICHUAN_API_KEY="$ZICHUAN_API_KEY"
 omp --model zichuan/deepseek-v4.1-flash
 ```
 
@@ -117,7 +123,7 @@ omp --model zichuan/deepseek-v4.1-flash
 
 ```bash
 node bin/cli.mjs setup --tool opencode --provider zichuan --out opencode.json
-export ZICHUAN_API_KEY="zc-vk-your-key"
+export ZICHUAN_API_KEY="$ZICHUAN_API_KEY"
 opencode
 ```
 

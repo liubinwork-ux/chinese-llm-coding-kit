@@ -14,7 +14,7 @@ Ready-to-run 1-liner setups for wiring **16 Chinese LLMs** (`deepseek-v4.1-flash
 ## 1. Claude Code (Anthropic `/v1/messages`)
 
 ```bash
-npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan --out ~/.zichuan-claude.env.sh && export ZICHUAN_API_KEY="zc-vk-your-key" && source ~/.zichuan-claude.env.sh && claude
+npx chinese-llm-coding-kit setup --tool claude-code --provider zichuan --out ~/.zichuan-claude.env.sh && export ZICHUAN_API_KEY="$ZICHUAN_API_KEY" && source ~/.zichuan-claude.env.sh && claude
 ```
 
 Pairs `deepseek-v4-pro` (`ANTHROPIC_MODEL`) with `deepseek-v4.1-flash` (`ANTHROPIC_SMALL_FAST_MODEL`).
@@ -24,7 +24,7 @@ Pairs `deepseek-v4-pro` (`ANTHROPIC_MODEL`) with `deepseek-v4.1-flash` (`ANTHROP
 ## 2. OpenAI Codex CLI (`wire_api = "responses"`)
 
 ```bash
-npx chinese-llm-coding-kit setup --tool codex --provider zichuan --out ~/.codex/config.toml && export ZICHUAN_API_KEY="zc-vk-your-key" && codex
+npx chinese-llm-coding-kit setup --tool codex --provider zichuan --out ~/.codex/config.toml && export ZICHUAN_API_KEY="$ZICHUAN_API_KEY" && codex
 ```
 
 Targets `https://api.useleadbrief.com/v1` with `wire_api = "responses"` and `model_provider = "zichuan"`.
@@ -34,7 +34,7 @@ Targets `https://api.useleadbrief.com/v1` with `wire_api = "responses"` and `mod
 ## 3. Oh My Pi (`omp`)
 
 ```bash
-npx chinese-llm-coding-kit setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml && export ZICHUAN_API_KEY="zc-vk-your-key" && omp --model zichuan/deepseek-v4.1-flash
+npx chinese-llm-coding-kit setup --tool omp --provider zichuan --out ~/.omp/agent/models.yml && export ZICHUAN_API_KEY="$ZICHUAN_API_KEY" && omp --model zichuan/deepseek-v4.1-flash
 ```
 
 Configures `api: openai-completions` referencing `ZICHUAN_API_KEY`.
@@ -44,7 +44,7 @@ Configures `api: openai-completions` referencing `ZICHUAN_API_KEY`.
 ## 4. OpenCode
 
 ```bash
-npx chinese-llm-coding-kit setup --tool opencode --provider zichuan --out opencode.json && export ZICHUAN_API_KEY="zc-vk-your-key" && opencode
+npx chinese-llm-coding-kit setup --tool opencode --provider zichuan --out opencode.json && export ZICHUAN_API_KEY="$ZICHUAN_API_KEY" && opencode
 ```
 
 Wires all 16 active Chinese models into `opencode.json`.
