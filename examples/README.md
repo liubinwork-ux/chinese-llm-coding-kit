@@ -109,3 +109,13 @@ npx chinese-llm-coding-kit bench \
   --api-key "$ZICHUAN_API_KEY" \
   --models deepseek-v4.1-flash,deepseek-v4-pro,kimi-k3.1-pro,glm-5.4
 ```
+
+---
+
+## Detailed Copy-Paste Guides
+
+- [Claude Code Two-Tier DeepSeek V4 Pro + Flash Routing](./claude-code-deepseek-v4-routing.md)
+- [OpenAI Codex CLI (`wire_api = "responses"`)](./codex-cli-deepseek-responses.md)
+- [OpenCode & Oh My Pi (`omp`) Dual-Model Setup](./opencode-and-omp-dual-model.md)
+- [Fail-Fast `HTTP 402` Budget Guardrail (Python)](./http-402-budget-guardrail.md)
+
